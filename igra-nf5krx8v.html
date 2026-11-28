@@ -57,8 +57,8 @@ h3{font-size:17px}
 .rooms{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
 .chip{flex:none;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:9px 16px;font:700 14px "Golos Text";color:var(--ink);cursor:pointer}
 .chip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.scene-box{position:relative;border-radius:var(--r);overflow:hidden;border:1.5px solid var(--line);box-shadow:var(--shadow);background:#e8dac3;aspect-ratio:16/11}
-.scene-svg{width:100%;height:100%;display:block}
+.scene-box{position:relative;border-radius:var(--r);overflow:hidden;border:1.5px solid var(--line);box-shadow:var(--shadow);background:#e8dac3;aspect-ratio:3/2}
+.scene-img{width:100%;height:100%;object-fit:cover;display:block}
 .hotspot{position:absolute;transform:translate(-50%,-50%);background:rgba(255,250,242,.92);border:2px solid var(--terra);color:var(--ink);border-radius:999px;padding:7px 13px;font:700 13px "Golos Text";cursor:pointer;box-shadow:0 4px 12px rgba(45,25,10,.18);display:flex;align-items:center;gap:6px;transition:transform .15s,background .15s;white-space:nowrap}
 .hotspot:hover{transform:translate(-50%,-50%) scale(1.05)}
 .hotspot.seen{background:rgba(255,250,242,.72);border-color:var(--line);color:var(--ink-soft)}
@@ -174,10 +174,9 @@ function petSvg(id) {
   return `<svg viewBox="0 0 120 120"><path d="M24 44 L18 22 L46 34 Z M96 44 L102 22 L74 34 Z" fill="#4f433b" stroke="#2b211b" stroke-width="3" stroke-linejoin="round"/><ellipse cx="60" cy="68" rx="36" ry="33" fill="#6b5b50" stroke="#2b211b" stroke-width="3"/><ellipse cx="46" cy="64" rx="11" ry="12" fill="#f3dfc4"/><circle cx="46" cy="63" r="5" fill="#2b211b"/><circle cx="74" cy="63" r="5" fill="#2b211b"/><circle cx="44" cy="61" r="1.8" fill="#fff"/><circle cx="72" cy="61" r="1.8" fill="#fff"/><ellipse cx="60" cy="76" rx="7" ry="5" fill="#2b211b"/><path d="M53 85 q7 6 14 0" stroke="#2b211b" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`;
 }
 
-function roomSvg(theme) {
-  if (theme === "kitchen") return `<svg class="scene-svg" viewBox="0 0 640 440"><rect width="640" height="270" fill="#f5e7cf"/><rect y="270" width="640" height="170" fill="#c79b6f"/><rect x="40" y="45" width="170" height="120" rx="8" fill="#cde4f0" stroke="#fff" stroke-width="10"/><line x1="125" y1="45" x2="125" y2="165" stroke="#fff" stroke-width="8"/><line x1="40" y1="105" x2="210" y2="105" stroke="#fff" stroke-width="8"/><rect x="260" y="135" width="330" height="145" rx="10" fill="#8b6243"/><rect x="252" y="128" width="346" height="18" rx="6" fill="#e6d4ba"/><rect x="90" y="255" width="210" height="18" rx="6" fill="#7c5234"/><rect x="110" y="273" width="16" height="95" fill="#694329"/><rect x="264" y="273" width="16" height="95" fill="#694329"/><ellipse cx="195" cy="252" rx="34" ry="8" fill="#fff" stroke="#d5c6b0" stroke-width="2"/><ellipse cx="470" cy="360" rx="44" ry="14" fill="#1f4d3a"/><ellipse cx="470" cy="356" rx="34" ry="8" fill="#e2a93b"/></svg>`;
-  if (theme === "hall") return `<svg class="scene-svg" viewBox="0 0 640 440"><rect width="640" height="270" fill="#d9e4d7"/><rect y="270" width="640" height="170" fill="#b88c63"/><rect x="65" y="45" width="150" height="230" rx="8" fill="#7c5234" stroke="#5b3a22" stroke-width="6"/><circle cx="195" cy="165" r="7" fill="#f2c14e"/><rect x="275" y="195" width="290" height="80" rx="10" fill="#6d4c37"/><rect x="285" y="185" width="270" height="16" rx="6" fill="#e8d6bc"/><ellipse cx="155" cy="355" rx="95" ry="26" fill="#b35034" opacity=".85"/><rect x="440" y="55" width="90" height="115" rx="45" fill="#dcebf2" stroke="#fff" stroke-width="8"/></svg>`;
-  return `<svg class="scene-svg" viewBox="0 0 640 440"><rect width="640" height="270" fill="#f2d9c9"/><rect y="270" width="640" height="170" fill="#bd9268"/><rect x="380" y="45" width="190" height="125" rx="8" fill="#cde4f0" stroke="#fff" stroke-width="10"/><line x1="475" y1="45" x2="475" y2="170" stroke="#fff" stroke-width="8"/><rect x="60" y="175" width="270" height="105" rx="22" fill="#3a6b56"/><rect x="48" y="210" width="38" height="75" rx="14" fill="#2c5443"/><rect x="304" y="210" width="38" height="75" rx="14" fill="#2c5443"/><ellipse cx="340" cy="360" rx="150" ry="38" fill="#fbefcc" stroke="#e2a93b" stroke-width="4"/></svg>`;
+function roomImg(theme) {
+  const map = { kitchen: "room-kitchen.jpg", living: "room-living.jpg", hall: "room-hall.jpg" };
+  return `<img class="scene-img" src="${map[theme] || "room-kitchen.jpg"}" alt="Комната">`;
 }
 
 const CASES = [
@@ -189,13 +188,13 @@ const CASES = [
     solution: "Это кот Рыжик! Только он мог запрыгнуть на высокий стол, оставил рыжую шерстинку на скатерти и проговорился на допросе.",
     rooms: [
       { id: "kitchen", name: "Кухня", theme: "kitchen", spots: [
-        { x: 30, y: 55, label: "Пустая тарелка", clue: true, text: "На краю тарелки — крошки, а рядом зацепилась тонкая рыжая шерстинка." },
-        { x: 74, y: 80, label: "Миска корма", clue: false, text: "Сухой корм почти не тронут — похитителя интересовала именно котлета." },
-        { x: 64, y: 36, label: "Столешница", clue: true, text: "Котлета лежала высоко на столе — маленькому щенку туда никак не дотянуться." }
+        { x: 34, y: 66, icon: "🍽️", label: "Пустая тарелка", clue: true, text: "На краю тарелки — крошки, а рядом зацепилась тонкая рыжая шерстинка." },
+        { x: 80, y: 82, icon: "🥣", label: "Миска корма", clue: false, text: "Сухой корм почти не тронут — похитителя интересовала именно котлета." },
+        { x: 74, y: 48, icon: "🫖", label: "Столешница", clue: true, text: "Котлета лежала высоко на столе — маленькому щенку туда никак не дотянуться." }
       ]},
       { id: "living", name: "Гостиная", theme: "living", spots: [
-        { x: 30, y: 52, label: "Диван", clue: true, text: "Под подушкой дивана спрятана салфетка с запахом жареной котлеты и следом когтя." },
-        { x: 54, y: 82, label: "Коврик", clue: false, text: "На коврике мирно лежит игрушечная мышка. Ничего подозрительного." }
+        { x: 28, y: 58, icon: "🛋️", label: "Диван", clue: true, text: "Под подушкой дивана спрятана салфетка с запахом жареной котлеты и следом когтя." },
+        { x: 52, y: 84, icon: "🧶", label: "Коврик", clue: false, text: "На коврике мирно лежит игрушечная мышка. Ничего подозрительного." }
       ]}
     ],
     suspects: [
@@ -213,12 +212,12 @@ const CASES = [
     solution: "Это кошка Муся! Она погналась за синицей за окном, задела горшок, оставила серую шерсть и испачкала лапы в земле.",
     rooms: [
       { id: "living", name: "Гостиная", theme: "living", spots: [
-        { x: 75, y: 28, label: "Подоконник", clue: true, text: "Горшок сдвинут прямо к стеклу, а за окном на ветке сидят синицы." },
-        { x: 30, y: 52, label: "Плед на диване", clue: true, text: "На пледе — аккуратные маленькие следы земли от кошачьих лапок." }
+        { x: 76, y: 40, icon: "🪴", label: "Подоконник", clue: true, text: "Горшок сдвинут прямо к стеклу, а за окном на ветке сидят синицы." },
+        { x: 28, y: 60, icon: "🐾", label: "Плед на диване", clue: true, text: "На пледе — аккуратные маленькие следы земли от кошачьих лапок." }
       ]},
       { id: "hall", name: "Прихожая", theme: "hall", spots: [
-        { x: 66, y: 50, label: "Тумба", clue: true, text: "На тумбе рядом с зеркалом прилипла пушистая серая шерстинка и комочек земли." },
-        { x: 26, y: 80, label: "Коврик у двери", clue: false, text: "Коврик чистый — с улицы никто не приходил." }
+        { x: 72, y: 58, icon: "🪞", label: "Тумба", clue: true, text: "На тумбе рядом с зеркалом прилипла пушистая серая шерстинка и комочек земли." },
+        { x: 28, y: 80, icon: "🚪", label: "Коврик у двери", clue: false, text: "Коврик чистый — с улицы никто не приходил." }
       ]}
     ],
     suspects: [
@@ -236,12 +235,12 @@ const CASES = [
     solution: "Это щенок Шарик! Он утащил тапок поиграть, оставил следы молочных зубок и спрятал его рядом со своей косточкой.",
     rooms: [
       { id: "hall", name: "Прихожая", theme: "hall", spots: [
-        { x: 26, y: 78, label: "Коврик у двери", clue: true, text: "Один тапок на месте, а от второго тянется след, будто его волокли по полу." },
-        { x: 66, y: 50, label: "Тумба", clue: false, text: "Ключи и поводок на месте — на прогулку ещё не выходили." }
+        { x: 30, y: 78, icon: "🩴", label: "Коврик у двери", clue: true, text: "Один тапок на месте, а от второго тянется след, будто его волокли по полу." },
+        { x: 72, y: 58, icon: "🔑", label: "Тумба", clue: false, text: "Ключи и поводок на месте — на прогулку ещё не выходили." }
       ]},
       { id: "living", name: "Гостиная", theme: "living", spots: [
-        { x: 54, y: 82, label: "Край ковра", clue: true, text: "На ковре валяется резиновая косточка, а рядом — ниточка от тапка." },
-        { x: 30, y: 52, label: "Под диваном", clue: true, text: "Из-под дивана торчит краешек тапка со следами крошечных щенячьих зубок!" }
+        { x: 52, y: 84, icon: "🦴", label: "Край ковра", clue: true, text: "На ковре валяется резиновая косточка, а рядом — ниточка от тапка." },
+        { x: 28, y: 66, icon: "🔍", label: "Под диваном", clue: true, text: "Из-под дивана торчит краешек тапка со следами крошечных щенячьих зубок!" }
       ]}
     ],
     suspects: [
@@ -296,10 +295,10 @@ function renderRooms() {
   $("#room-tabs").innerHTML = currentCase.rooms.map((r, i) => `<button class="chip ${i === currentRoomIdx ? "on" : ""}" data-r="${i}" type="button">${r.name}</button>`).join("");
   $("#room-tabs").querySelectorAll("[data-r]").forEach(b => b.addEventListener("click", () => { beep(380,0.05); currentRoomIdx = Number(b.dataset.r); renderRooms(); }));
   const room = currentCase.rooms[currentRoomIdx];
-  $("#scene-box").innerHTML = roomSvg(room.theme) + room.spots.map((s, idx) => {
+  $("#scene-box").innerHTML = roomImg(room.theme) + room.spots.map((s, idx) => {
     const key = `${room.id}:${idx}`;
     const seen = seenSpots.has(key);
-    return `<button class="hotspot ${seen ? "seen" : ""} ${s.clue ? "clue" : ""}" style="left:${s.x}%;top:${s.y}%" data-spot="${idx}" type="button"><i class="dot"></i>${s.label}</button>`;
+    return `<button class="hotspot ${seen ? "seen" : ""} ${s.clue ? "clue" : ""}" style="left:${s.x}%;top:${s.y}%" data-spot="${idx}" type="button"><span>${s.icon || "🔍"}</span>${s.label}</button>`;
   }).join("");
   $("#scene-box").querySelectorAll("[data-spot]").forEach(b => b.addEventListener("click", () => inspectSpot(Number(b.dataset.spot))));
 }
@@ -310,21 +309,22 @@ function inspectSpot(idx) {
   const isNew = !seenSpots.has(key);
   seenSpots.add(key);
   if (s.clue && isNew) {
-    foundClues.push({ room: room.name, label: s.label, text: s.text });
+    foundClues.push({ room: room.name, icon: s.icon || "🔍", label: s.label, text: s.text });
     playClue();
     updateProgress(); renderNotes();
   } else {
     beep(340, 0.06);
   }
   renderRooms();
-  openSheet(`<div class="sheet-head"><h3>${s.clue ? "Найдена улика!" : s.label}</h3><button class="close-x" type="button">×</button></div>
+  openSheet(`<div class="sheet-head"><h3>${s.clue ? "🔍 Найдена улика!" : s.label}</h3><button class="close-x" type="button">×</button></div>
+    <div style="font-size:48px;text-align:center;line-height:1">${s.icon || "🔍"}</div>
     <div class="bubble">${s.text}</div>
     <button class="btn main" type="button" id="sheet-ok">Понятно</button>`);
   $("#sheet-ok").addEventListener("click", closeSheet);
 }
 function renderNotes() {
   $("#notes-list").innerHTML = foundClues.length
-    ? foundClues.map(c => `<div class="clue-item"><b>${c.room} — ${c.label}:</b> ${c.text}</div>`).join("")
+    ? foundClues.map(c => `<div class="clue-item">${c.icon} <b>${c.room} — ${c.label}:</b> ${c.text}</div>`).join("")
     : `<div class="card" style="color:var(--ink-soft)">Пока улик нет. Осмотрите комнаты и нажимайте на отмеченные предметы.</div>`;
 }
 function renderSuspects() {
