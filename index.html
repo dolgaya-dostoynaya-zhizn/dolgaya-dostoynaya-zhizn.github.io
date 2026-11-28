@@ -49,7 +49,7 @@ p{margin:0}
 header.hero{background:var(--pine);color:#f3f5ef;padding-block:34px 40px}
 :root[data-theme="dark"] header.hero{background:#173a2c}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) header.hero{background:#173a2c}}
-.hero .eyebrow{color:var(--straw)}
+.hero .eyebrow{color:var(--straw);display:inline-flex;align-items:center;gap:10px;padding:6px 14px;border-top:2px solid var(--straw);border-bottom:2px solid var(--straw);background:rgba(242,193,78,.10);border-radius:6px;width:fit-content}
 .hero .lead{color:#cfe0d5}
 .hero-grid{display:grid;gap:22px;align-items:center}
 @media (min-width:640px){.hero-grid{grid-template-columns:1.3fr 1fr}}
@@ -85,9 +85,9 @@ header.hero{background:var(--pine);color:#f3f5ef;padding-block:34px 40px}
 .bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--pine);width:0}
 
 /* Игра */
-.game{background:var(--surface);border-radius:var(--r);border:1.5px solid var(--line);padding:20px;display:grid;gap:16px;align-items:center}
-@media (min-width:560px){.game{grid-template-columns:120px 1fr}}
-.game svg{width:110px;height:auto;justify-self:center}
+.game{background:var(--surface);border-radius:var(--r);border:1.5px solid var(--line);overflow:hidden;display:flex;flex-direction:column}
+.game-banner{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.game-body{padding:20px 22px 22px;display:flex;flex-direction:column;gap:12px}
 
 /* Отчёты */
 .report-empty{border:1.5px dashed var(--line);border-radius:var(--r);padding:18px;color:var(--ink-soft)}
@@ -141,7 +141,21 @@ dialog::backdrop{background:rgba(10,20,15,.55)}
         <a class="btn alt" href="igra-nf5krx8v.html">Сыграть в «Хвостатого детектива»</a>
       </div>
     </div>
-    <img src="hero-pets.jpg" alt="Собака и кошка отдыхают рядом в тёплом доме" style="width:100%;height:auto;max-width:340px;justify-self:center;border-radius:20px;box-shadow:0 12px 30px rgba(0,0,0,.22);aspect-ratio:4/3;object-fit:cover;display:block">
+    <svg viewBox="0 0 300 240" aria-hidden="true">
+      <path d="M40 120 L150 40 L260 120 V220 H40 Z" fill="#f3f5ef" opacity=".12"/>
+      <path d="M30 124 L150 34 L270 124" fill="none" stroke="#f2c14e" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="120" y="150" width="60" height="70" rx="8" fill="#f2c14e" opacity=".9"/>
+      <!-- собака -->
+      <ellipse cx="88" cy="196" rx="34" ry="22" fill="#d9a066"/><circle cx="66" cy="168" r="20" fill="#d9a066"/>
+      <path d="M50 158 l-6 -20 l16 10 z M80 154 l10 -18 l4 20 z" fill="#b97f45"/><circle cx="60" cy="166" r="3" fill="#1d2a22"/><circle cx="72" cy="166" r="3" fill="#1d2a22"/>
+      <ellipse cx="66" cy="176" rx="5" ry="3.5" fill="#1d2a22"/>
+      <!-- кошка -->
+      <ellipse cx="222" cy="200" rx="26" ry="18" fill="#9fb0a4"/><circle cx="236" cy="174" r="17" fill="#9fb0a4"/>
+      <path d="M224 164 l2 -18 l12 12 z M246 160 l6 -16 l4 18 z" fill="#9fb0a4"/><circle cx="231" cy="173" r="2.6" fill="#1d2a22"/><circle cx="242" cy="173" r="2.6" fill="#1d2a22"/>
+      <path d="M196 206 q-24 -6 -18 -30" fill="none" stroke="#9fb0a4" stroke-width="7" stroke-linecap="round"/>
+      <!-- миска -->
+      <path d="M128 222 h44 l-6 -16 h-32 z" fill="#1f4d3a" stroke="#f3f5ef" stroke-width="2"/><ellipse cx="150" cy="206" rx="16" ry="4" fill="#d9a066"/>
+    </svg>
   </div>
 </header>
 
@@ -185,10 +199,10 @@ dialog::backdrop{background:rgba(10,20,15,.55)}
   <section class="gift">
     <div class="wrap stack">
       <div class="game">
-        <img src="pet-ryzhik.jpg" alt="Кот Рыжик из игры Хвостатый детектив" style="width:116px;height:116px;border-radius:18px;object-fit:cover;justify-self:center;display:block">
-        <div class="stack">
+        <img class="game-banner" src="game-banner.jpg" alt="Герои игры Хвостатый детектив: кот Рыжик, пёс Бобик, кошка Муся и щенок Шарик">
+        <div class="game-body">
           <h2 style="margin:0">«Хвостатый детектив»</h2>
-          <p style="color:var(--ink-soft)">Бесплатная мини-игра: осмотрите уютные комнаты, допросите питомцев, сопоставьте улики и раскройте 3 добрых дела.</p>
+          <p style="color:var(--ink-soft)">Бесплатная мини-игра в благодарность гостям сайта: осмотрите комнаты, найдите реальные улики, допросите питомцев и раскройте 3 добрых дела.</p>
           <div class="gift-actions"><a class="btn main" href="igra-nf5krx8v.html">Начать игру</a></div>
         </div>
       </div>
