@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Хвостатый детектив</title>
+<meta name="description" content="Хвостатый детектив: бесплатная мини-игра о пропавшей котлете. Осмотрите комнаты, найдите улики и раскройте дело.">
+<meta name="theme-color" content="#f6efe3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800&family=Unbounded:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* ===== Настройки, которые можно менять ===== */
+:root{
+  --paper:#f6efe3; --paper-2:#efe4d1; --card:#fffaf2; --ink:#3b2a22; --ink-soft:#7a6457;
+  --terra:#a94e33; --terra-dark:#793421; --sage:#7f9a7a; --sage-soft:#dfe8da; --mustard:#e2a93b; --pin:#c9453b;
+  --line:#e3d4bd; --shadow:0 6px 18px rgba(80,50,30,.12); --r:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{
+  background:var(--paper);
+  background-image:radial-gradient(rgba(120,90,60,.06) 1px,transparent 1px),radial-gradient(rgba(120,90,60,.04) 1px,transparent 1px);
+  background-size:22px 22px,13px 13px;background-position:0 0,7px 9px;
+  color:var(--ink);font:16px/1.55 "Golos Text",system-ui,sans-serif;
+  min-height:100dvh;display:flex;justify-content:center;
+}
+.app{width:100%;max-width:720px;min-height:100dvh;display:flex;flex-direction:column;position:relative;padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+.screen{display:none;flex:1;flex-direction:column;padding:clamp(20px,4vw,36px) clamp(16px,4vw,32px) 16px;animation:fade .35s ease}
+.screen.on{display:flex}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
+h1{font:700 clamp(30px,6vw,42px)/1.14 "Unbounded",sans-serif;letter-spacing:-.035em}
+h2{font-size:24px;line-height:1.22}
+.hand{font-family:"Golos Text",system-ui,sans-serif;font-weight:700;line-height:1.35}
+.muted{color:var(--ink-soft)}
+.btn{appearance:none;border:0;border-radius:14px;padding:15px 22px;font:700 17px "Golos Text",sans-serif;cursor:pointer;
+  background:var(--terra);color:#fff;box-shadow:0 5px 14px rgba(70,35,22,.2);transition:transform .15s,box-shadow .15s;width:100%;min-height:52px;
+  display:block;text-align:center;text-decoration:none}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 6px rgba(70,35,22,.15)}
+.btn.ghost{background:var(--card);color:var(--ink);box-shadow:none;border:2px solid var(--line)}
+.btn.sage{background:var(--sage);box-shadow:0 5px 14px rgba(40,75,40,.18)}
+.btn[disabled]{opacity:.55;pointer-events:none}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:16px;position:relative}
+.pinned::before{content:"";position:absolute;top:-7px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#f08a7f,var(--pin));box-shadow:0 2px 3px rgba(0,0,0,.25)}
+.stack{display:flex;flex-direction:column;gap:18px}
+.row{display:flex;gap:10px;align-items:center}
+.back-link{align-self:flex-start;color:var(--terra-dark);font-weight:700;text-underline-offset:4px}
+.intro-lead{font-size:18px;line-height:1.5;max-width:60ch;margin:0}
+.case-story p{margin:0 0 10px;max-width:65ch}
+.case-story p:last-child{margin-bottom:0}
+.howto{background:var(--sage-soft);padding:16px 18px;border-radius:14px;line-height:1.5}
+.help-invite{background:#fff8e7;border:1px solid #e9d19d;border-radius:16px;padding:16px 18px}
+.help-invite p{margin:6px 0 12px;color:var(--ink-soft)}
+.help-invite .btn{width:auto;display:inline-block;padding:11px 16px;min-height:44px;font-size:15px}
+::selection{background:#f2cc84;color:var(--ink)}
+:focus-visible{outline:3px solid var(--terra-dark);outline-offset:3px}
+
+/* ===== Вступление ===== */
+.polaroids{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.polaroid{background:#fff;padding:6px 6px 4px;border-radius:6px;box-shadow:var(--shadow);text-align:center}
+.polaroid:nth-child(odd){transform:rotate(-2deg)}.polaroid:nth-child(even){transform:rotate(2deg)}
+.polaroid svg{width:100%;height:auto;display:block;background:var(--paper-2);border-radius:4px}
+.polaroid b{font-size:16px}
+
+/* ===== Шапка игры ===== */
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.paws{font-size:20px;letter-spacing:2px}
+.progress{height:10px;background:var(--paper-2);border-radius:99px;overflow:hidden}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--mustard),var(--terra));width:0;transition:width .5s}
+
+/* ===== Комнаты ===== */
+.rooms{display:flex;gap:8px;margin-bottom:12px;overflow-x:auto}
+.chip{flex:none;border:2px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font:700 15px "Golos Text";color:var(--ink);cursor:pointer;min-height:44px}
+.chip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.room{position:relative;border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);aspect-ratio:4/3.5;background:#e9d9bf}
+.room .wall{position:absolute;inset:0 0 38% 0}
+.room .floor{position:absolute;inset:62% 0 0 0;background:repeating-linear-gradient(90deg,#b98c62 0 46px,#ad8159 46px 48px)}
+.room.kitchen .wall{background:repeating-linear-gradient(0deg,#f3e6cf 0 28px,#ecdcc0 28px 30px),#f3e6cf}
+.room.hall .wall{background:repeating-linear-gradient(90deg,#d9e2d2 0 22px,#cfdac7 22px 24px)}
+.room.living .wall{background:radial-gradient(circle at 20% 20%,#f4d9c7 2px,transparent 3px) 0 0/28px 28px,#f0cdb7}
+.room .window{position:absolute;top:10%;right:9%;width:30%;height:22%;background:linear-gradient(#bfe0f0,#e8f4f8);border:6px solid #fff;border-radius:6px;box-shadow:inset 0 0 0 2px #e0d2bc}
+.room .window::after{content:"";position:absolute;inset:0;margin:auto;width:4px;background:#fff}
+.deco{position:absolute;box-shadow:0 3px 0 rgba(60,30,10,.15)}
+.spot{position:absolute;transform:translate(-50%,-50%);border:0;background:none;cursor:pointer;padding:4px;font-size:44px;line-height:1;filter:drop-shadow(0 3px 2px rgba(60,30,10,.25));transition:transform .15s;min-width:56px;min-height:56px}
+.spot:active{transform:translate(-50%,-50%) scale(.92)}
+.spot .lbl{display:block;font:700 14px "Golos Text";color:var(--ink);background:rgba(255,250,242,.96);border-radius:99px;padding:4px 8px;margin-top:2px;white-space:nowrap}
+.spot.seen{opacity:.6}
+.spot.clue.seen::after{content:"";position:absolute;inset:-10px -14px 8px;border:3px solid var(--pin);border-radius:50%;transform:rotate(-8deg)}
+.spot.glow{animation:wiggle 2.4s ease-in-out infinite}
+@keyframes wiggle{0%,86%,100%{transform:translate(-50%,-50%) rotate(0)}90%{transform:translate(-50%,-50%) rotate(-7deg)}95%{transform:translate(-50%,-50%) rotate(7deg)}}
+.hint{margin:12px 0;text-align:center;font-size:16px}
+.room-actions{display:flex;gap:10px;flex-wrap:wrap}
+.room-actions .btn{flex:1 1 220px}
+
+/* ===== Доска подозреваемых ===== */
+.board{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.sus{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;box-shadow:var(--shadow);text-align:center;position:relative;cursor:pointer;transition:transform .15s;color:var(--ink);font:inherit}
+.sus:active{transform:scale(.97)}
+.sus svg{width:100%;height:auto;max-width:130px}
+.sus b{display:block;font-size:17px}
+.sus small{color:var(--ink-soft);font-weight:600}
+.sus.out{opacity:.45}
+.sus.out::after{content:"";position:absolute;inset:18% 8%;background:linear-gradient(35deg,transparent 46%,var(--pin) 46%,var(--pin) 54%,transparent 54%),linear-gradient(-35deg,transparent 46%,var(--pin) 46%,var(--pin) 54%,transparent 54%);opacity:.8;pointer-events:none}
+.clue-list{display:flex;flex-direction:column;gap:8px}
+.clue-item{background:#fff3c9;border-radius:8px;padding:10px 12px;font-weight:600}
+.clue-item b{font-weight:900}
+
+/* ===== Альбом ===== */
+.album{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.sticker{background:#fff;border-radius:14px;padding:8px;text-align:center;box-shadow:var(--shadow);cursor:pointer}
+.sticker.locked{background:var(--paper-2);box-shadow:none;cursor:default}
+.sticker.locked svg{filter:brightness(0) opacity(.12)}
+.sticker svg{width:100%;height:auto}
+.sticker b{font-size:14px}
+
+/* ===== Нижняя панель ===== */
+.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:720px;display:none;grid-template-columns:repeat(3,1fr);
+  background:var(--card);border-top:2px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:5}
+.tabs.on{display:grid}
+.tab{border:0;background:none;font:700 14px "Golos Text";color:var(--ink-soft);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:4px;min-height:56px;border-radius:12px;position:relative}
+.tab span{font-size:24px}
+.tab.on{color:var(--ink);background:var(--paper)}
+.badge{position:absolute;top:2px;right:26%;background:var(--pin);color:#fff;border-radius:99px;font-size:11px;padding:0 6px}
+
+/* ===== Окно (улика, допрос, финал) ===== */
+.sheet-bg{position:fixed;inset:0;background:rgba(50,30,20,.45);display:none;align-items:flex-end;justify-content:center;z-index:10}
+.sheet-bg.on{display:flex;animation:fade .2s}
+.sheet{background:var(--card);width:100%;max-width:720px;border-radius:24px 24px 0 0;padding:22px 18px calc(18px + env(safe-area-inset-bottom));max-height:88dvh;overflow:auto;animation:up .28s ease}
+.sheet-close{display:block;margin:0 0 4px auto;min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:700 24px/1 "Golos Text";cursor:pointer}
+@keyframes up{from{transform:translateY(40px)}to{transform:none}}
+.sheet .big{font-size:58px;text-align:center;line-height:1}
+.sheet .big svg{width:64px;height:64px;display:block;margin:0 auto}
+.clue-item svg{width:22px;height:22px;vertical-align:-5px;margin-right:4px}
+.bubble{background:var(--paper);border-radius:16px;padding:12px 14px;position:relative;font-weight:600}
+.bubble::before{content:"";position:absolute;left:28px;top:-9px;border:10px solid transparent;border-bottom-color:var(--paper);border-top:0}
+.sheet .face{width:120px;height:120px;margin:0 auto}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:20;overflow:hidden}
+.confetti i{position:absolute;top:-20px;font-size:22px;animation:fall 2.6s linear forwards}
+@keyframes fall{to{transform:translateY(110dvh) rotate(540deg)}}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:99px;font-weight:800;z-index:30;display:none;max-width:90%;text-align:center}
+.toast.on{display:block;animation:fade .2s}
+@media(max-width:600px){.room{aspect-ratio:4/5}.polaroid b{font-size:14px}.spot{font-size:40px}.spot .lbl{font-size:13px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Вступление -->
+  <section class="screen" id="s-intro">
+    <div class="stack">
+      <a class="back-link" href="./">На сайт «Не прошли мимо»</a>
+      <h1>Хвостатый детектив</h1>
+      <p class="intro-lead">Кто стащил котлету? Осмотрите комнаты, сопоставьте улики и назовите виновника.</p>
+      <div class="card pinned case-story">
+        <h2 style="margin-bottom:12px">Дело о пропавшей котлете</h2>
+        <p>Хозяйка поставила на стол тарелку с котлетой и отвернулась <b>на одну минуту</b>. Когда она повернулась, тарелка была пуста.</p>
+        <p>Двери заперты. Значит, виновник всё ещё в доме.</p>
+      </div>
+      <div class="howto"><b>Как играть:</b> нажимайте на предметы в трёх комнатах. Улики помогут исключить невиновных. На доске можно допросить подозреваемых и назвать виновника.</div>
+      <div class="help-invite"><b>Перед игрой можно помочь настоящим животным</b><p>Пожертвование добровольное, а игра бесплатная. Даже небольшая сумма поможет с кормом и лечением.</p><a class="btn sage" href="./#help">Помочь животным</a></div>
+      <button class="btn" id="start-btn">Начать расследование</button>
+      <h2>Подозреваемые</h2>
+      <div class="polaroids" id="intro-sus"></div>
+    </div>
+  </section>
+
+  <!-- 3. Осмотр комнат -->
+  <section class="screen" id="s-rooms">
+    <div class="top"><h2 id="room-title">Кухня</h2><div class="paws" id="paws" aria-label="Оценка"></div></div>
+    <div class="progress" style="margin-bottom:12px"><i id="prog"></i></div>
+    <div class="rooms" id="room-chips"></div>
+    <div class="room" id="room"></div>
+    <p class="hint muted" id="room-hint" aria-live="polite">Нажимайте на предметы</p>
+    <div class="room-actions">
+      <button class="btn ghost" type="button" id="hint-btn">Нужна подсказка</button>
+      <button class="btn" type="button" id="board-cta" hidden>К доске подозреваемых</button>
+    </div>
+  </section>
+
+  <!-- 4. Доска -->
+  <section class="screen" id="s-board">
+    <div class="top"><h2>Доска подозреваемых</h2></div>
+    <p class="muted" style="margin:0 0 12px">Нажмите на подозреваемого, чтобы допросить или обвинить.</p>
+    <div class="board" id="board"></div>
+    <h3 style="margin:18px 0 8px">Найденные улики</h3>
+    <div class="clue-list" id="clue-list"></div>
+  </section>
+
+  <!-- 5. Альбом -->
+  <section class="screen" id="s-album">
+    <div class="top"><h2>Альбом хвостиков</h2><b id="album-count"></b></div>
+    <p class="muted" style="margin:0 0 12px">За каждое раскрытое дело — наклейка. Виновник каждый раз новый: соберите всех!</p>
+    <div class="album" id="album"></div>
+    <button class="btn ghost" style="margin-top:14px" id="replay-btn">Новое расследование</button>
+  </section>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab on" data-tab="rooms"><span>🔍</span>Улики</button>
+    <button class="tab" data-tab="board"><span>📌</span>Доска<em class="badge" id="badge" hidden></em></button>
+    <button class="tab" data-tab="album"><span>📒</span>Альбом</button>
+  </nav>
+</div>
+
+<div class="sheet-bg" id="sheet-bg"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== Настройки сайта ===== */
+const HELP_URL = "./#help";
+const SHARE_URL = location.origin + location.pathname;
+
+/* ===== Жильцы (характеры выдуманные, ради игры) ===== */
+const SUSPECTS = [
+  {id:"persik", name:"Персик", gen:"Персика", sp:"cat", color:"orange", size:"small", g:"m", hide:"под диваном",
+   bio:"Рыжий кот. Уверен, что всё в доме принадлежит ему. Особенно то, что на столе.",
+   alibi:"Я спал. Под диваном. Как обычно. Почему у меня крошки на усах? Это… декоративные крошки."},
+  {id:"simbul", name:"Симбюль", gen:"Симбюля", sp:"dog", color:"orange", size:"big", g:"m", hide:"у входной двери",
+   bio:"Большой рыжий пёс. Добрый, как плюшевый медведь, и громкий, как оркестр.",
+   alibi:"Я охранял дверь! Очень важная работа. Котлета? Какая котлета? Гав."},
+  {id:"manya", name:"Маня", gen:"Мани", sp:"cat", color:"gray", size:"big", g:"f", hide:"на подоконнике",
+   bio:"Пушистая серая кошка внушительных размеров. Её любимый вид спорта — лежание.",
+   alibi:"Я лежала на подоконнике и смотрела на птиц. Это требует полной концентрации."},
+  {id:"mila", name:"Мила", gen:"Милы", sp:"dog", color:"gray", size:"small", g:"f", hide:"в корзине с бельём",
+   bio:"Маленькая серая собачка. Ходит за мамой хвостиком и знает все её секреты.",
+   alibi:"Я была с мамой! Ну, почти с мамой. Рядом с мамой. Недалеко от мамы."},
+  {id:"kraska", name:"Краска", gen:"Краски", sp:"cat", color:"spotted", size:"small", g:"f", hide:"на шкафу",
+   bio:"Трёхцветная кошка. Будто её разрисовали три художника, и каждый спешил.",
+   alibi:"Я сидела на шкафу. Оттуда всё видно. И знаете что? Я ничего не скажу."},
+  {id:"tosya", name:"Тося", gen:"Тоси", sp:"dog", color:"spotted", size:"big", g:"f", hide:"за креслом",
+   bio:"Большая пятнистая собака. Обожает обниматься и не умеет врать — хвост её выдаёт.",
+   alibi:"Я… я спала. За креслом. Честно-честно. *хвост предательски виляет*"},
+];
+const WITNESSES = [{n:"Нюша",g:"f"},{n:"Павлик",g:"m"},{n:"Лис",g:"m"}];
+const COLOR_WORD = {orange:"рыжей", gray:"серой", spotted:"пёстрой, трёхцветной"};
+const PALETTE = {orange:["#e58a3c","#c96d24","#fbe2c4"], gray:["#9aa0a8","#7b8189","#e6e8eb"], spotted:["#f4f1ea","#2f2a28","#e08a3c"]};
+const ANIMAL_NOSE = '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M13 34c0-13 8-23 19-23s19 10 19 23c0 12-9 20-19 20S13 46 13 34Z" fill="#f4dfc6" stroke="#543c31" stroke-width="2.5"/><path d="M20 28c6-4 18-4 24 0 2 2 1 5-1 7l-8 6c-2 2-4 2-6 0l-8-6c-2-2-3-5-1-7Z" fill="#543c31"/><path d="M32 41v7m0 0c-3 4-8 4-11 0m11 0c3 4 8 4 11 0" fill="none" stroke="#543c31" stroke-width="2.5" stroke-linecap="round"/><path d="M14 37 4 34m10 8L4 43m46-6 10-3m-10 8 10 1" stroke="#543c31" stroke-width="2" stroke-linecap="round"/></svg>';
+const FUR_TUFT = '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M13 52c-4-11 3-16 4-24 4 3 7 4 8 4-1-8 3-15 8-21 1 8 5 13 8 17 3-3 5-7 6-11 5 10 3 17 3 21 4-2 7-4 9-7 1 11-3 18-9 21Z" fill="#d4a575" stroke="#654b38" stroke-width="2.5" stroke-linejoin="round"/><path d="M22 39c1 7 4 10 7 13m7-28c3 10 5 18 3 28" fill="none" stroke="#9d6c47" stroke-width="2.5" stroke-linecap="round"/></svg>';
+
+/* ===== Рисованные мордочки (SVG) ===== */
+function face(s, mood){
+  const [fur, dark, light] = PALETTE[s.color];
+  const cat = s.sp === "cat";
+  const ears = cat
+    ? `<path d="M22 44 L30 10 L52 32 Z" fill="${fur}" stroke="#3b2a22" stroke-width="3" stroke-linejoin="round"/><path d="M98 44 L90 10 L68 32 Z" fill="${fur}" stroke="#3b2a22" stroke-width="3" stroke-linejoin="round"/><path d="M29 38 L32 20 L44 32 Z" fill="#f2a7a0"/><path d="M91 38 L88 20 L76 32 Z" fill="#f2a7a0"/>`
+    : (s.size === "big"
+      ? `<ellipse cx="22" cy="58" rx="14" ry="26" fill="${dark}" stroke="#3b2a22" stroke-width="3" transform="rotate(14 22 58)"/><ellipse cx="98" cy="58" rx="14" ry="26" fill="${dark}" stroke="#3b2a22" stroke-width="3" transform="rotate(-14 98 58)"/>`
+      : `<path d="M26 40 L24 12 L50 30 Z" fill="${dark}" stroke="#3b2a22" stroke-width="3" stroke-linejoin="round"/><path d="M94 40 L96 12 L70 30 Z" fill="${dark}" stroke="#3b2a22" stroke-width="3" stroke-linejoin="round"/>`);
+  const spots = s.color === "spotted"
+    ? `<path d="M30 44 Q40 30 56 36 Q50 52 34 56 Z" fill="${dark}"/><path d="M78 36 Q92 38 94 56 Q80 58 72 46 Z" fill="${PALETTE.spotted[2]}"/>` : "";
+  const eyes = mood === "sus"
+    ? `<path d="M40 60 h14 M66 60 h14" stroke="#3b2a22" stroke-width="5" stroke-linecap="round"/>`
+    : mood === "happy"
+    ? `<path d="M40 62 q7 -9 14 0 M66 62 q7 -9 14 0" stroke="#3b2a22" stroke-width="4.5" fill="none" stroke-linecap="round"/>`
+    : `<circle cx="47" cy="60" r="7" fill="#3b2a22"/><circle cx="73" cy="60" r="7" fill="#3b2a22"/><circle cx="45" cy="57" r="2.4" fill="#fff"/><circle cx="71" cy="57" r="2.4" fill="#fff"/>`;
+  const muzzle = cat
+    ? `<path d="M56 72 h8 l-4 5 z" fill="#e7837a"/><path d="M60 77 q-6 7 -12 2 M60 77 q6 7 12 2" stroke="#3b2a22" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M34 74 h-16 M34 79 l-15 4 M86 74 h16 M86 79 l15 4" stroke="#3b2a22" stroke-width="2" stroke-linecap="round"/>`
+    : `<ellipse cx="60" cy="80" rx="18" ry="13" fill="${light}"/><ellipse cx="60" cy="74" rx="7" ry="5" fill="#2b2220"/><path d="M60 79 v5 M60 84 q-6 5 -11 1 M60 84 q6 5 11 1" stroke="#3b2a22" stroke-width="2.5" fill="none" stroke-linecap="round"/>${mood==="happy"?'<path d="M55 87 q5 9 10 0 z" fill="#ec8a92"/>':""}`;
+  return `<svg viewBox="0 0 120 112" role="img" aria-label="${s.name}">${ears}<ellipse cx="60" cy="64" rx="40" ry="38" fill="${fur}" stroke="#3b2a22" stroke-width="3"/>${spots}${eyes}${muzzle}</svg>`;
+}
+
+/* ===== Состояние ===== */
+const $ = id => document.getElementById(id);
+const store = {get(k,d){try{return JSON.parse(localStorage.getItem(k)) ?? d}catch(e){return d}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let S;   // текущее дело
+
+function newCase(){
+  const culprit = SUSPECTS[Math.floor(Math.random()*SUSPECTS.length)];
+  const others = SUSPECTS.filter(x => x.sp !== culprit.sp);
+  const partner = others[Math.floor(Math.random()*others.length)];
+  S = {culprit, partner, found:new Set(), seen:new Set(), out:new Set(), mistakes:0, room:"kitchen", asked:new Set(), solved:false};
+}
+
+/* Улики зависят от виновника: шерсть (окрас), следы (кошка/собака), нос (рост) */
+function clueText(kind){
+  const c = S.culprit;
+  if(kind === "fur") return {title:"Клочок шерсти", icon:FUR_TUFT, text:`На стуле — клочок <b>${COLOR_WORD[c.color]}</b> шерсти. Кто-то сидел тут совсем недавно.`, rule: s => s.color === c.color, why:`Остаются только жильцы с ${COLOR_WORD[c.color]} шерстью.`};
+  if(kind === "paws") return c.sp === "cat"
+    ? {title:"Следы на коврике", icon:"🐾", text:"Аккуратные круглые следы, <b>без когтей</b>. Так ходят только кошки — когти у них спрятаны.", rule: s => s.sp === "cat", why:"Собаки вне подозрений."}
+    : {title:"Следы на коврике", icon:"🐾", text:"Следы с <b>отпечатками когтей</b>. Кошки так не оставляют — это собака.", rule: s => s.sp === "dog", why:"Кошки вне подозрений."};
+  return c.size === "big"
+    ? {title:"Отпечаток носа", icon:ANIMAL_NOSE, text:"Мокрый отпечаток звериного носа на дверце шкафчика — <b>высоко</b>, почти у столешницы. Достал кто-то большой.", rule: s => s.size === "big", why:"Малыши сюда бы не дотянулись."}
+    : {title:"Отпечаток носа", icon:ANIMAL_NOSE, text:"Мокрый отпечаток звериного носа на дверце шкафчика — <b>совсем низко</b>, у пола. Это кто-то маленький.", rule: s => s.size === "small", why:"Крупные жильцы оставили бы след выше."};
+}
+
+const ROOMS = {
+  kitchen:{title:"Кухня", cls:"kitchen", items:[
+    {id:"plate", e:"🍽️", lbl:"Тарелка", x:50, y:47, say:"Пустая тарелка. Пахнет котлетой так, что хочется плакать. Мама в шоке."},
+    {id:"chair", e:"🪑", lbl:"Стул", x:22, y:70, clue:"fur"},
+    {id:"cab", e:"🗄️", lbl:"Шкафчик", x:78, y:66, clue:"nose"},
+    {id:"sock", e:"🧦", lbl:"Носок", x:36, y:88, say:"Мамин носок. Он лежит тут всегда. Это не улика, это традиция."}]},
+  hall:{title:"Прихожая", cls:"hall", items:[
+    {id:"rug", e:"🟫", lbl:"Коврик", x:50, y:82, clue:"paws"},
+    {id:"slip", e:"🥿", lbl:"Тапки", x:20, y:74, say:"Мамины тапки. Целы. Пока что. Запомним."},
+    {id:"door", e:"🚪", lbl:"Дверь", x:76, y:44, say:"Заперта изнутри. Никто не выходил — значит, виновник в доме!"},
+    {id:"umb", e:"☂️", lbl:"Зонтик", x:24, y:40, say:"Зонтик. Под ним прячется Шурка — свидетель. Говорит, что ничего не видел, потому что спал. Как всегда."}]},
+  living:{title:"Гостиная", cls:"living", items:[
+    {id:"sofa", e:"🛋️", lbl:"Диван", x:36, y:70, say:"Дорожка крошек ведёт к дивану… и обрывается. Хитрый ход, преступник!"},
+    {id:"box", e:"📦", lbl:"Коробка", x:80, y:80, say:"В коробке спит Павлик. Он не подозреваемый, он просто очень любит коробки."},
+    {id:"plant", e:"🪴", lbl:"Цветок", x:14, y:50, say:"У цветка погрызен листик. Это другое дело. Его мы раскроем в следующий раз."},
+    {id:"win", e:"🧸", lbl:"Игрушка", x:62, y:88, say:"Мишка Лиса. Лис отдыхает рядом и внимательно следит, чтобы никто не тронул игрушку."}]},
+};
+const CLUE_KINDS = ["fur","paws","nose"];
+
+/* ===== Экраны и вкладки ===== */
+function show(id){
+  document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id));
+  window.scrollTo(0,0);
+}
+function setTab(t){
+  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
+  show("s-" + t);
+  if(t === "board") renderBoard();
+  if(t === "album") renderAlbum();
+  if(t === "rooms") renderRoom();
+}
+function toast(msg){const el=$("toast");el.innerHTML=msg;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),2600)}
+function sheet(html){$("sheet").innerHTML=`<button class="sheet-close" type="button" aria-label="Закрыть окно" onclick="closeSheet()">×</button>${html}`;$("sheet-bg").classList.add("on");$("sheet").querySelector(".sheet-close").focus()}
+function closeSheet(){$("sheet-bg").classList.remove("on")}
+$("sheet-bg").addEventListener("click", e => {if(e.target.id === "sheet-bg") closeSheet()});
+document.addEventListener("keydown", e => {if(e.key === "Escape" && $("sheet-bg").classList.contains("on")) closeSheet()});
+
+/* ===== Комнаты ===== */
+function renderRoom(){
+  const r = ROOMS[S.room];
+  $("room-title").textContent = r.title;
+  $("room-chips").innerHTML = Object.entries(ROOMS).map(([k,v]) => `<button class="chip ${k===S.room?"on":""}" data-room="${k}">${v.title}${roomDone(k)?" ✓":""}</button>`).join("");
+  const el = $("room");
+  el.className = "room " + r.cls;
+  const decor = {
+    kitchen:'<div class="deco" style="left:24%;top:52%;width:52%;height:3.5%;background:#a8754c;border-radius:8px"></div><div class="deco" style="left:28%;top:55%;width:3%;height:14%;background:#8d5f3c"></div><div class="deco" style="left:69%;top:55%;width:3%;height:14%;background:#8d5f3c"></div><div class="deco" style="left:62%;top:44%;width:34%;height:30%;background:#e9e2d6;border:4px solid #cbbfae;border-radius:10px"></div>',
+    hall:'<div class="deco" style="left:8%;top:22%;width:34%;height:6%;background:#8d6a4c;border-radius:6px"></div><div class="deco" style="left:28%;top:74%;width:46%;height:14%;background:#b6483a;border-radius:12px;opacity:.85"></div>',
+    living:'<div class="deco" style="left:10%;top:70%;width:80%;height:22%;background:#c9a07a;border-radius:50%;opacity:.7"></div><div class="deco" style="left:6%;top:58%;width:58%;height:16%;background:#7f9a7a;border-radius:24px 24px 10px 10px"></div>'
+  }[S.room];
+  el.innerHTML = `<div class="wall"></div><div class="floor"></div>${r.cls!=="hall"?'<div class="window"></div>':""}${decor}` +
+    r.items.map(it => `<button class="spot ${it.clue?"clue":""} ${S.seen.has(it.id)?"seen":"glow"}" style="left:${it.x}%;top:${it.y}%" data-item="${it.id}" aria-label="${it.lbl}">${it.e}<span class="lbl">${it.lbl}</span></button>`).join("");
+  $("prog").style.width = (S.found.size / 3 * 100) + "%";
+  $("paws").textContent = "🐾".repeat(Math.max(1, 3 - S.mistakes));
+  $("room-hint").textContent = S.found.size === 3 ? "Все улики найдены. Пора сравнить подозреваемых." : `Найдено улик: ${S.found.size} из 3`;
+  $("board-cta").hidden = S.found.size !== 3;
+}
+function roomDone(k){return ROOMS[k].items.every(it => S.seen.has(it.id))}
+$("room-chips").addEventListener("click", e => {const b=e.target.closest("[data-room]"); if(b){S.room=b.dataset.room; renderRoom()}});
+$("hint-btn").addEventListener("click", () => {
+  const room = Object.entries(ROOMS).find(([,r]) => r.items.some(it => it.clue && !S.found.has(it.clue)));
+  if(!room){$("room-hint").textContent="Все улики найдены. Откройте доску подозреваемых.";return}
+  S.room=room[0];renderRoom();
+  const item=room[1].items.find(it => it.clue && !S.found.has(it.clue));
+  $("room-hint").textContent=`Присмотритесь к предмету «${item.lbl}» в комнате «${room[1].title}».`;
+});
+$("board-cta").addEventListener("click", () => setTab("board"));
+$("room").addEventListener("click", e => {
+  const b = e.target.closest("[data-item]"); if(!b) return;
+  const it = ROOMS[S.room].items.find(i => i.id === b.dataset.item);
+  S.seen.add(it.id);
+  if(it.clue){
+    const c = clueText(it.clue);
+    const fresh = !S.found.has(it.clue);
+    S.found.add(it.clue);
+    const outNow = SUSPECTS.filter(s => !c.rule(s) && !S.out.has(s.id));
+    outNow.forEach(s => S.out.add(s.id));
+    sheet(`<div class="big">${c.icon}</div><h2 style="text-align:center;margin:8px 0">Улика: ${c.title}</h2>
+      <div class="bubble" style="margin:12px 0">${c.text}</div>
+      ${fresh && outNow.length ? `<p class="hand" style="font-size:17px;margin:6px 0;line-height:1.45">${c.why} Вычёркиваем: ${outNow.map(s=>s.name).join(", ")}.</p>` : ""}
+      <button class="btn" onclick="closeSheet();renderRoom();updateBadge()">В блокнот!</button>`);
+  } else {
+    sheet(`<div class="big">${it.e}</div><h2 style="text-align:center;margin:8px 0">${it.lbl}</h2><div class="bubble" style="margin:12px 0 16px">${it.say}</div><button class="btn ghost" onclick="closeSheet();renderRoom()">Понятно</button>`);
+  }
+});
+function updateBadge(){const n=SUSPECTS.length-S.out.size; const b=$("badge"); b.hidden=S.found.size===0; b.textContent=n}
+
+/* ===== Доска и допрос ===== */
+function renderBoard(){
+  $("board").innerHTML = SUSPECTS.map(s => `<button type="button" class="sus ${S.out.has(s.id)?"out":""}" data-sus="${s.id}">${face(s)}<b>${s.name}</b><small>${label(s)}</small></button>`).join("");
+  $("clue-list").innerHTML = S.found.size ? CLUE_KINDS.filter(k=>S.found.has(k)).map(k => {const c=clueText(k); return `<div class="clue-item">${c.icon} <b>${c.title}:</b> ${c.text.replace(/<\/?b>/g,"")}</div>`}).join("")
+    : `<p class="muted hand" style="font-size:22px;margin:0">Пока пусто. Осмотрите комнаты!</p>`;
+}
+function label(s){
+  const kind = s.sp==="cat" ? (s.g==="m"?"кот":"кошка") : (s.g==="m"?"пёс":"собака");
+  const size = s.size==="big" ? (s.g==="m"?"большой":"большая") : (s.g==="m"?"маленький":"маленькая");
+  return `${kind} · ${size}`;
+}
+$("board").addEventListener("click", e => {
+  const el = e.target.closest("[data-sus]"); if(!el) return;
+  const s = SUSPECTS.find(x => x.id === el.dataset.sus);
+  const isOut = S.out.has(s.id);
+  const nervous = s.id === S.culprit.id
+    ? (s.sp==="cat" ? " <i>*старательно облизывается и смотрит в стену*</i>" : " <i>*хвост виляет подозрительно быстро*</i>")
+    : "";
+  sheet(`<div class="face">${face(s, s.id===S.culprit.id && S.asked.has(s.id) ? "sus" : "")}</div>
+    <h2 style="text-align:center;margin:6px 0 2px">${s.name}</h2><p class="muted" style="text-align:center;margin:0 0 12px">${label(s)}${isOut?" · вычеркнут(а) уликами":""}</p>
+    <div class="bubble" style="margin-bottom:14px">«${s.alibi}»${S.asked.has(s.id)?nervous:""}</div>
+    <div class="stack">
+      ${S.asked.has(s.id) ? "" : `<button class="btn ghost" onclick="ask('${s.id}')">Допросить ещё раз</button>`}
+      <button class="btn" onclick="accuse('${s.id}')">${s.g==="m"?"Это он!":"Это она!"}</button>
+      <button class="btn ghost" onclick="closeSheet()">Подумаю ещё</button>
+    </div>`);
+});
+function ask(id){S.asked.add(id); closeSheet(); setTimeout(()=>$("board").querySelector(`[data-sus="${id}"]`).click(), 60)}
+
+/* ===== Обвинение и финал ===== */
+function accuse(id){
+  const s = SUSPECTS.find(x => x.id === id);
+  if(id !== S.culprit.id){
+    S.mistakes++;
+    S.out.add(id);
+    const hurt = s.sp==="cat" ? "отворачивается и демонстративно умывается" : "обиженно ложится, положив морду на лапы";
+    sheet(`<div class="face">${face(s)}</div><h2 style="text-align:center;margin:8px 0">Не ${s.g==="m"?"он":"она"}!</h2>
+      <div class="bubble" style="margin:10px 0">${s.name} ${hurt}. У ${s.g==="m"?"него":"неё"} железное алиби: ${(w=>w.n+" всё видел"+(w.g==="f"?"а":""))(WITNESSES[Math.floor(Math.random()*WITNESSES.length)])}.</div>
+      <p class="hand" style="font-size:22px;margin:4px 0 14px">Ничего, детектив. Котлета ещё где-то в доме!</p>
+      <button class="btn" onclick="closeSheet();renderBoard()">Искать дальше</button>`);
+    return;
+  }
+  S.solved = true;
+  const c = S.culprit, p = S.partner;
+  const got = store.get("album", []);
+  const fresh = [c.id, p.id].filter(x => !got.includes(x));
+  store.set("album", [...new Set([...got, c.id, p.id])]);
+  store.set("solved", store.get("solved", 0) + 1);
+  confetti();
+  const stars = "🐾".repeat(Math.max(1, 3 - S.mistakes));
+  sheet(`<div class="face">${face(c,"happy")}</div>
+    <h2 style="text-align:center;margin:6px 0">Дело раскрыто! ${stars}</h2>
+    <div class="bubble" style="margin:10px 0">Котлету утащил${c.g==="f"?"а":""} <b>${c.name}</b> и спрятал${c.g==="f"?"а":""} ${c.hide}. Но там нашлась только половинка…</div>
+    <div class="bubble" style="margin:10px 0">Вторую половинку вы нашли у <b>${p.gen}</b>! Оказывается, ${c.name} не просто стащил${c.g==="f"?"а":""} котлету — ${c.g==="f"?"она":"он"} поделил${c.g==="f"?"ась":"ся"} ${p.g==="f"?"с подругой":"с другом"}. Настоящая хвостатая дружба 💛</div>
+    ${fresh.length ? `<p class="hand" style="font-size:24px;text-align:center;margin:8px 0">Новые наклейки в альбоме: ${fresh.map(id=>SUSPECTS.find(s=>s.id===id).name).join(" и ")}!</p>` : ""}
+    <div class="stack" style="margin-top:12px">
+       <a class="btn sage" href="${HELP_URL}">Помочь животным</a>
+      <button class="btn sage" onclick="closeSheet();setTab('album')">Открыть альбом</button>
+      <button class="btn ghost" onclick="share()">Позвать друга поиграть</button>
+      <button class="btn ghost" onclick="closeSheet();startCase()">Новое расследование</button>
+    </div>
+     <p class="muted" style="text-align:center;font-size:14px;margin:14px 0 0">Спасибо, что сыграли!</p>`);
+}
+function confetti(){
+  const box = document.createElement("div"); box.className = "confetti";
+  const bits = ["🐾","💛","⭐","🍖","🐟"];
+  for(let i=0;i<28;i++){const b=document.createElement("i"); b.textContent=bits[i%bits.length]; b.style.left=Math.random()*100+"%"; b.style.animationDelay=(Math.random()*.8)+"s"; box.appendChild(b)}
+  document.body.appendChild(box); setTimeout(()=>box.remove(), 3600);
+}
+async function share(){
+  const data = {title:"Хвостатый детектив", text:"Я раскрыл(а) дело о пропавшей котлете! Попробуй и ты.", url:SHARE_URL};
+  try{ if(navigator.share){await navigator.share(data); return} await navigator.clipboard.writeText(SHARE_URL); toast("Ссылка скопирована 💛") }catch(e){}
+}
+
+/* ===== Альбом ===== */
+function renderAlbum(){
+  const got = store.get("album", []);
+  $("album-count").textContent = `${got.length} / ${SUSPECTS.length}`;
+  $("album").innerHTML = SUSPECTS.map(s => `<div class="sticker ${got.includes(s.id)?"":"locked"}" data-st="${s.id}">${face(s, got.includes(s.id)?"happy":"")}<b>${got.includes(s.id)?s.name:"???"}</b></div>`).join("");
+}
+$("album").addEventListener("click", e => {
+  const el = e.target.closest("[data-st]"); if(!el || el.classList.contains("locked")) return;
+  const s = SUSPECTS.find(x => x.id === el.dataset.st);
+  sheet(`<div class="face">${face(s,"happy")}</div><h2 style="text-align:center;margin:6px 0">${s.name}</h2><p class="muted" style="text-align:center;margin:0 0 10px">${label(s)}</p>
+    <div class="bubble">${s.bio}</div><p class="muted" style="font-size:13px;margin:10px 0 14px">Досье игровое: характеры придуманы для смеха.</p><button class="btn ghost" onclick="closeSheet()">Закрыть</button>`);
+});
+
+/* ===== Запуск ===== */
+function startCase(){
+  newCase();
+  $("tabs").classList.add("on");
+  updateBadge();
+  setTab("rooms");
+}
+$("tabs").addEventListener("click", e => {const b=e.target.closest("[data-tab]"); if(b) setTab(b.dataset.tab)});
+$("start-btn").addEventListener("click", startCase);
+$("replay-btn").addEventListener("click", startCase);
+
+function boot(){
+  $("intro-sus").innerHTML = SUSPECTS.map(s => `<div class="polaroid">${face(s)}<b>${s.name}</b></div>`).join("");
+  show("s-intro");
+}
+boot();
+</script>
+</body>
+</html>

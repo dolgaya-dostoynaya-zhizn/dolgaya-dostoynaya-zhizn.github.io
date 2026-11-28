@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Не прошли мимо</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="КРБОО «Долгая и достойная жизнь» помогает людям, которые заботятся о животных и нуждаются в поддержке с кормом и ветеринарной помощью.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Golos+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Макет: одна колонка — кто мы → помощь → направления → как помочь → отчёты.
+   Цвета: тёмная хвоя (доверие, спокойствие) + соломенный жёлтый (тепло, миска корма) на светлом зеленоватом фоне. */
+:root{
+  --bg:#f3f5ef; --surface:#ffffff; --ink:#1d2a22; --ink-soft:#56645a; --pine:#1f4d3a; --pine-soft:#dfe9e2;
+  --straw:#f2c14e; --straw-soft:#fbefcc; --line:#d8e0d6; --warn:#b4472f;
+  --display:"Unbounded",system-ui,sans-serif; --body:"Golos Text",system-ui,sans-serif;
+  --r:20px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121915; --surface:#1a241e; --ink:#e8efe9; --ink-soft:#a5b4a9; --pine:#7fc7a2; --pine-soft:#22352b;
+  --straw:#f2c14e; --straw-soft:#3a321b; --line:#2b3a31; --warn:#ef8a70; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121915; --surface:#1a241e; --ink:#e8efe9; --ink-soft:#a5b4a9; --pine:#7fc7a2; --pine-soft:#22352b;
+  --straw:#f2c14e; --straw-soft:#3a321b; --line:#2b3a31; --warn:#ef8a70; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 var(--body);margin:0}
+.wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+section{padding-block:44px}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0;text-wrap:balance;font-weight:800}
+h1{font-size:clamp(30px,7.5vw,48px)}
+h2{font-size:clamp(23px,5vw,30px);margin-bottom:14px}
+h3{font-size:18px;font-weight:600}
+p{margin:0}
+.eyebrow{font:600 13px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--pine)}
+.lead{font-size:19px;color:var(--ink-soft);max-width:60ch}
+.stack{display:flex;flex-direction:column;gap:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;padding:15px 24px;font:700 17px var(--body);
+  text-decoration:none;border:0;cursor:pointer;transition:transform .1s}
+.btn:active{transform:scale(.98)}
+.btn:focus-visible,a:focus-visible{outline:3px solid var(--straw);outline-offset:3px}
+.btn.main{background:var(--straw);color:#1d2a22}
+.btn.alt{background:transparent;color:var(--pine);border:2px solid var(--pine)}
+.draft{background:var(--straw-soft);border:1.5px dashed var(--straw);border-radius:12px;padding:10px 14px;font-size:14px;color:var(--ink)}
+
+/* Шапка */
+header.hero{background:var(--pine);color:#f3f5ef;padding-block:34px 40px}
+:root[data-theme="dark"] header.hero{background:#173a2c}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) header.hero{background:#173a2c}}
+.hero .eyebrow{color:var(--straw)}
+.hero .lead{color:#cfe0d5}
+.hero-grid{display:grid;gap:22px;align-items:center}
+@media (min-width:640px){.hero-grid{grid-template-columns:1.3fr 1fr}}
+.hero svg{width:100%;height:auto;max-width:300px;justify-self:center}
+.hero .btns{display:flex;flex-wrap:wrap;gap:10px}
+.hero .btn.alt{color:#f3f5ef;border-color:#cfe0d5}
+
+/* Что покупает пожертвование */
+.prices{display:grid;gap:12px;grid-template-columns:1fr}
+@media (min-width:560px){.prices{grid-template-columns:1fr 1fr}}
+.price{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:6px}
+.price .sum{font:800 26px var(--display);color:var(--pine);font-variant-numeric:tabular-nums}
+.price.special{border-color:var(--straw);background:var(--straw-soft)}
+.price small{color:var(--ink-soft)}
+.costs{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.costs .price{min-width:0}
+@media (max-width:620px){.costs{grid-template-columns:1fr}}
+.cost-note{font-size:14px;color:var(--ink-soft)}
+
+/* Шаги */
+.steps{counter-reset:s;display:grid;gap:12px}
+.step{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:start}
+.step::before{counter-increment:s;content:counter(s);width:44px;height:44px;border-radius:50%;background:var(--pine-soft);color:var(--pine);
+  font:800 18px var(--display);display:grid;place-items:center}
+
+/* Направления */
+.families{display:grid;gap:14px}
+@media (min-width:640px){.families{grid-template-columns:repeat(3,1fr)}}
+.family{background:var(--surface);border-radius:var(--r);border:1.5px solid var(--line);overflow:hidden;display:flex;flex-direction:column}
+.family .photo{aspect-ratio:4/3;max-width:100%;background:var(--pine-soft);display:grid;place-items:center;color:var(--pine);font:600 14px var(--body);text-align:center;padding:12px}
+.family .body{padding:14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.need{font-size:14px;background:var(--straw-soft);border-radius:10px;padding:8px 10px}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--pine);width:0}
+
+/* Игра */
+.game{background:var(--surface);border-radius:var(--r);border:1.5px solid var(--line);padding:20px;display:grid;gap:16px;align-items:center}
+@media (min-width:560px){.game{grid-template-columns:120px 1fr}}
+.game svg{width:110px;height:auto;justify-self:center}
+
+/* Отчёты */
+.report-empty{border:1.5px dashed var(--line);border-radius:var(--r);padding:18px;color:var(--ink-soft)}
+
+/* Подвал */
+footer{background:var(--surface);border-top:1.5px solid var(--line);padding-block:32px;font-size:15px;color:var(--ink-soft)}
+footer a{color:var(--pine)}
+.req{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-variant-numeric:tabular-nums}
+.req dt{color:var(--ink-soft)}.req dd{margin:0;color:var(--ink);word-break:break-all}
+.copy{border:0;background:var(--pine-soft);color:var(--pine);border-radius:8px;padding:2px 8px;cursor:pointer;font-size:14px}
+.gift{background:var(--straw);color:#1d2a22;padding-block:30px}
+.gift .game{background:#fffaf0;border:0;box-shadow:0 10px 30px rgba(60,40,0,.18)}
+.gift .game p{color:#435348!important}
+.gift .eyebrow{color:#1d2a22}
+.gift h2{font-size:clamp(26px,6vw,36px)}
+
+/* Окно «помочь» */
+dialog{max-height:90dvh;overflow:auto;border:0;border-radius:24px;padding:22px;max-width:440px;width:calc(100% - 32px);background:var(--surface);color:var(--ink)}
+dialog::backdrop{background:rgba(10,20,15,.55)}
+@media (max-width:700px){#sbp-qr,#sbp-hint{display:none}}
+.gift-actions{display:flex;flex-wrap:wrap;gap:10px}
+.family-story{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--r);padding:20px}
+.family-story p{max-width:68ch}
+.family-story .story-lead{font-size:19px;line-height:1.5;font-weight:700}
+.family-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.family-gallery figure{margin:0;overflow:hidden;border-radius:16px;background:var(--pine-soft);aspect-ratio:4/3}
+.family-gallery img{display:block;width:100%;height:100%;object-fit:cover}
+.family-gallery .portrait img{object-position:center 33%}
+@media (max-width:480px){.family-gallery{gap:8px}.family-gallery figure{aspect-ratio:1/1}}
+.amounts{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.amount{border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;padding:12px;font:700 16px var(--body);cursor:pointer;text-align:left}
+.amount[aria-pressed="true"]{border-color:var(--pine);background:var(--pine-soft)}
+.amount small{display:block;font-weight:400;color:var(--ink-soft);font-size:13px}
+.amount:focus-visible,.copy:focus-visible{outline:3px solid var(--straw);outline-offset:3px}
+.custom-amount{display:flex;align-items:center;gap:8px}
+.custom-amount input{width:100%;min-width:0;padding:13px 14px;border:2px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font:700 17px var(--body)}
+.donation-status{min-height:24px;font-size:14px;color:var(--ink-soft)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+</head>
+<body>
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div class="stack">
+      <span class="eyebrow">КРБОО «Долгая и достойная жизнь»</span>
+      <h1>Они не прошли мимо. Теперь помочь нужно им.</h1>
+      <p class="lead">Поддерживаем людей, которые заботятся о животных с улицы, пожилых и больных животных. Помогаем с кормом, лечением и необходимым уходом.</p>
+      <div class="btns">
+        <button class="btn main" data-help>Помочь животным</button>
+        <a class="btn alt" href="igra-nf5krx8v.html">Играть бесплатно</a>
+      </div>
+    </div>
+    <svg viewBox="0 0 300 240" aria-hidden="true">
+      <path d="M40 120 L150 40 L260 120 V220 H40 Z" fill="#f3f5ef" opacity=".12"/>
+      <path d="M30 124 L150 34 L270 124" fill="none" stroke="#f2c14e" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="120" y="150" width="60" height="70" rx="8" fill="#f2c14e" opacity=".9"/>
+      <!-- собака -->
+      <ellipse cx="88" cy="196" rx="34" ry="22" fill="#d9a066"/><circle cx="66" cy="168" r="20" fill="#d9a066"/>
+      <path d="M50 158 l-6 -20 l16 10 z M80 154 l10 -18 l4 20 z" fill="#b97f45"/><circle cx="60" cy="166" r="3" fill="#1d2a22"/><circle cx="72" cy="166" r="3" fill="#1d2a22"/>
+      <ellipse cx="66" cy="176" rx="5" ry="3.5" fill="#1d2a22"/>
+      <!-- кошка -->
+      <ellipse cx="222" cy="200" rx="26" ry="18" fill="#9fb0a4"/><circle cx="236" cy="174" r="17" fill="#9fb0a4"/>
+      <path d="M224 164 l2 -18 l12 12 z M246 160 l6 -16 l4 18 z" fill="#9fb0a4"/><circle cx="231" cy="173" r="2.6" fill="#1d2a22"/><circle cx="242" cy="173" r="2.6" fill="#1d2a22"/>
+      <path d="M196 206 q-24 -6 -18 -30" fill="none" stroke="#9fb0a4" stroke-width="7" stroke-linecap="round"/>
+      <!-- миска -->
+      <path d="M128 222 h44 l-6 -16 h-32 z" fill="#1f4d3a" stroke="#f3f5ef" stroke-width="2"/><ellipse cx="150" cy="206" rx="16" ry="4" fill="#d9a066"/>
+    </svg>
+  </div>
+</header>
+
+<main>
+  <section class="gift">
+    <div class="wrap stack">
+      <div class="game">
+        <svg viewBox="0 0 120 112" aria-hidden="true"><path d="M22 44 L30 10 L52 32 Z M98 44 L90 10 L68 32 Z" fill="#e58a3c" stroke="#1d2a22" stroke-width="3" stroke-linejoin="round"/>
+          <ellipse cx="60" cy="64" rx="40" ry="38" fill="#e58a3c" stroke="#1d2a22" stroke-width="3"/><path d="M40 60 h14 M66 60 h14" stroke="#1d2a22" stroke-width="5" stroke-linecap="round"/>
+          <path d="M56 72 h8 l-4 5 z" fill="#e7837a"/><path d="M60 77 q-6 7 -12 2 M60 77 q6 7 12 2" stroke="#1d2a22" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
+        <div class="stack">
+          <h2 style="margin:0">«Хвостатый детектив»</h2>
+          <p style="color:var(--ink-soft)">Бесплатная мини-игра о пропавшей котлете: осмотрите комнаты, найдите улики и раскройте дело. Можно сыграть просто ради интереса.</p>
+          <div class="gift-actions"><a class="btn main" href="igra-nf5krx8v.html">Начать игру</a></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section>
+    <div class="wrap stack">
+      <h2>На что идут пожертвования</h2>
+      <p class="lead">Забота о животном не заканчивается спасением. Пожилым и больным животным нужны корм, лекарства и помощь ветеринара каждый день. Вы можете поддержать эту работу любой удобной суммой.</p>
+      <div class="costs" aria-label="Примеры расходов на корм">
+        <div class="price"><span class="sum">около 3 500 ₽</span><b>Корм для кошек</b><small>Примерная стоимость мешка сухого корма весом 10 кг.</small></div>
+        <div class="price"><span class="sum">около 5 000 ₽</span><b>Корм для собак</b><small>Примерная стоимость мешка сухого корма весом 10 кг.</small></div>
+        <div class="price special"><span class="sum">около 15 000 ₽</span><b>Лечебный корм</b><small>Ориентир для специального рациона, который может назначить ветеринар.</small></div>
+      </div>
+      <p class="cost-note">Это ориентиры, а не фиксированная цена. Реальные расходы зависят от потребностей животных и стоимости на момент закупки. Пожертвовать можно любую сумму.</p>
+      <button class="btn main" data-help style="align-self:flex-start">Помочь любой суммой</button>
+    </div>
+  </section>
+
+  <section style="background:var(--surface)">
+    <div class="wrap stack">
+      <span class="eyebrow">Как это работает</span>
+      <h2>Как мы помогаем</h2>
+      <div class="steps">
+        <div class="step"><div><h3>Получаем обращение</h3><p class="muted" style="color:var(--ink-soft)">Владелец или волонтёр рассказывает о животных и необходимой помощи.</p></div></div>
+        <div class="step"><div><h3>Вы помогаете</h3><p style="color:var(--ink-soft)">Добровольно, один раз и любой удобной суммой.</p></div></div>
+        <div class="step"><div><h3>Помогаем с необходимым</h3><p style="color:var(--ink-soft)">По возможности закупаем корм, оплачиваем ветеринарную помощь и приобретаем нужные вещи.</p></div></div>
+        <div class="step"><div><h3>Показываем результат</h3><p style="color:var(--ink-soft)">Рассказываем о покупках и помощи в нашей группе, бережно относясь к личным данным людей.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="families">
+    <div class="wrap stack">
+      <span class="eyebrow">Направления помощи</span>
+      <h2>Кому нужна поддержка</h2>
+      <div class="family-story stack">
+        <p class="story-lead">Когда человек берёт животное с улицы или заботится о нём на месте, одной доброты бывает мало.</p>
+        <p>Пожилому животному может понадобиться постоянное лечение. Больному — обследование, лекарства и специальный корм. Уличному — еда, обработка от паразитов и ветеринарная помощь. Эти расходы возникают снова и снова, а откладывать помощь нельзя.</p>
+        <div class="prices">
+          <div class="price"><h3>Ответственным владельцам</h3><small>Поддержка людям, на попечении которых находятся подобранные с улицы, пожилые, больные или другие животные с особыми потребностями. Корм, ветеринарные услуги, лекарства и условия для ухода.</small></div>
+          <div class="price"><h3>Волонтёрам</h3><small>Помощь тем, кто заботится о животных без владельцев в Красноярском крае: корм, ветеринарные мероприятия, переноски, расходные материалы и средства для временного ухода.</small></div>
+        </div>
+        <p>Помощь зависит от потребностей животных и доступных средств. О покупках и оказанной помощи рассказываем в наших социальных сетях.</p>
+        <div class="gift-actions"><button class="btn main" data-help>Поддержать помощь животным</button><a class="btn alt" href="mailto:nat93942274@yandex.ru?subject=Обращение%20за%20помощью%20животным">Обратиться за помощью</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="ishchenko" style="background:var(--surface)">
+    <div class="wrap stack">
+      <span class="eyebrow">История семьи</span>
+      <h2>Наталья и Александр Ищенко</h2>
+      <div class="family-gallery" aria-label="Фотографии семьи Ищенко и кошек, о которых они заботятся">
+        <figure class="portrait"><img src="ishchenko-natalia.jpg" alt="Наталья Ищенко держит кошку" loading="lazy" decoding="async"></figure>
+        <figure><img src="ishchenko-cats-window.jpg" alt="Кошки семьи Ищенко отдыхают у окна" loading="lazy" decoding="async"></figure>
+        <figure><img src="ishchenko-cats-meal.jpg" alt="Кошки семьи Ищенко во время кормления" loading="lazy" decoding="async"></figure>
+        <figure><img src="ishchenko-cats-room.jpg" alt="Кошки семьи Ищенко отдыхают в комнате" loading="lazy" decoding="async"></figure>
+      </div>
+      <div class="family-story stack">
+        <p class="story-lead">В Заозёрном Наталья и Александр заботятся о спасённых кошках. Для них это члены семьи, которым нужен дом, внимание и постоянный уход.</p>
+        <p>Забота продолжается каждый день: накормить, заметить, если кому-то стало хуже, найти возможность показать животное ветеринару и приобрести назначенные лекарства. Такие расходы нельзя отложить, когда помощь нужна сейчас.</p>
+        <p>Семья нуждается в поддержке с кормом и ветеринарной помощью. Пожертвования поступают организации на уставную деятельность; помощь людям и животным оказывается с учётом обращений и доступных средств. О результатах рассказываем в наших социальных сетях.</p>
+        <button class="btn main" data-help style="align-self:flex-start">Поддержать помощь животным</button>
+      </div>
+    </div>
+  </section>
+
+
+  <section>
+    <div class="wrap stack">
+      <span class="eyebrow">Ещё способы помочь</span>
+      <h2>Не только деньгами</h2>
+      <div class="prices">
+        <div class="price"><b>Помогать регулярно</b><small>Если хотите помогать чаще, возвращайтесь на эту страницу, когда вам удобно.</small></div>
+        <div class="price"><b>Купить корм на Ozon или Wildberries</b><small>Закажите корм в пункт выдачи: <b>Красноярский край, г. Бородино, ул. Октябрьская, 52</b>. Напишите нам в группу — мы покажем, кому он ушёл.</small></div>
+        <div class="price"><b>Рассказать друзьям</b><small>Репост в ВК или Одноклассниках бесплатный, а помогает очень.</small></div>
+        <div class="price"><b>Компаниям и магазинам</b><small>Передайте корм или поставьте у кассы коробку для сбора. Напишите нам.</small></div>
+      </div>
+    </div>
+  </section>
+
+  <section style="background:var(--surface)">
+    <div class="wrap stack">
+      <h2>Новости о помощи</h2>
+      <div class="report-empty">Показываем покупки и рассказываем о животных в <a href="https://vk.ru/dobrye_ryki_borodino" target="_blank" rel="noopener">группе ВКонтакте</a> и <a href="https://ok.ru/group/51751263207565" target="_blank" rel="noopener">Одноклассниках</a>.</div>
+    </div>
+  </section>
+</main>
+
+<footer id="contacts">
+  <div class="wrap stack">
+    <h3 style="color:var(--ink)">Красноярская региональная благотворительная общественная организация защиты животных «Долгая и достойная жизнь»</h3>
+    <p>КРБОО «Долгая и достойная жизнь» · инициатива «Не прошли мимо»</p>
+    <p>Телефон: <a href="tel:89135502195">8-913-550-21-95</a> · E-mail: <a href="mailto:nat93942274@yandex.ru">nat93942274@yandex.ru</a></p>
+    <p>Некоммерческая организация, зарегистрирована 7 июля 2026 года. Поддерживаем владельцев животных с особыми потребностями и волонтёров, помогающих животным без владельцев.</p>
+    <p><a href="https://vk.ru/dobrye_ryki_borodino" target="_blank" rel="noopener">Группа ВКонтакте</a> · <a href="https://ok.ru/group/51751263207565" target="_blank" rel="noopener">Группа в Одноклассниках</a></p>
+    <div id="req-block"></div>
+    <p style="font-size:13px">О покупках и помощи рассказываем в наших социальных сетях.</p>
+  </div>
+</footer>
+
+<dialog id="help">
+  <div class="stack" id="help-form">
+    <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">Помочь животным</h2><button type="button" class="copy" id="help-x" aria-label="Закрыть окно помощи" style="font-size:22px;padding:4px 12px;min-width:44px;min-height:44px">×</button></div>
+    <p>Пожертвование добровольное. Выберите удобную сумму или укажите свою.</p>
+    <form id="yookassa-donation" class="stack" action="https://yookassa.ru/integration/simplepay/payment" method="post" accept-charset="utf-8">
+      <input name="shopId" type="hidden" value="1528494">
+      <input name="customerNumber" type="hidden" value="Добровольное пожертвование на уставную деятельность КРБОО «Долгая и достойная жизнь»">
+      <div class="amounts" aria-label="Выберите сумму пожертвования">
+        <button type="button" class="amount" data-amount="200">200 ₽</button>
+        <button type="button" class="amount" data-amount="500">500 ₽</button>
+        <button type="button" class="amount" data-amount="1000">1 000 ₽</button>
+        <button type="button" class="amount" data-amount="2000">2 000 ₽</button>
+      </div>
+      <div class="custom-amount">
+        <input id="custom-amount" name="sum" type="number" min="1" step="1" inputmode="numeric" placeholder="Или своя сумма, ₽" aria-label="Своя сумма пожертвования" required>
+        <button class="btn main" type="submit">Пожертвовать</button>
+      </div>
+      <p class="donation-status" id="donation-status" role="status" aria-live="polite"></p>
+      <p style="font-size:13px;color:var(--ink-soft)">Оплата откроется на странице ЮKassa.</p>
+    </form>
+    <p id="other-ways-label" style="font-size:14px;font-weight:700">Другие способы пожертвовать:</p>
+    <a class="btn main" href="https://qr.nspk.ru/BS2A0005RH62U0QF88OP2GN19T77I5CK?type=01&bank=100000000111&crc=b3e6" target="_blank" rel="noopener">Пожертвовать по СБП (Сбербанк)</a>
+    <a class="btn alt" href="https://qr.nspk.ru/AS2A006NCCM5GDLN90LONP0M1V3JMHRN" target="_blank" rel="noopener">Пожертвовать по СБП (Т-Банк)</a>
+    <div id="sbp-qr" style="align-self:center;background:#fff;padding:10px;border-radius:12px" aria-label="QR-код для пожертвования по СБП"></div>
+    <p id="sbp-hint" style="font-size:13px;color:var(--ink-soft);margin:0;text-align:center">С компьютера: отсканируйте QR телефоном.</p>
+    <div id="req-dialog"></div>
+    <p class="need" style="margin:0">Спасибо за любую помощь.</p>
+    <button class="btn alt" type="button" id="help-close">Закрыть</button>
+  </div>
+</dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+try{ new QRCode(document.getElementById("sbp-qr"), {text:"https://qr.nspk.ru/BS2A0005RH62U0QF88OP2GN19T77I5CK?type=01&bank=100000000111&crc=b3e6", width:170, height:170}) }catch(e){}
+/* Реквизиты организации — меняются здесь, в одном месте */
+const REQ = [
+  ["ИНН", "2445003874"], ["КПП", "244501001"], ["ОГРН", "1262400011521"],
+  ["Банк", "ПАО Сбербанк"], ["Р/с", "40703810131710000685"], ["БИК", "040407627"], ["Корр. счёт", "30101810800000000627"],
+  ["Назначение", "ПОЖЕРТВОВАНИЕ НА УСТАВНУЮ ДЕЯТЕЛЬНОСТЬ"],
+];
+const REQ_T = [["Банк", "АО «Т-Банк»"], ["Р/с", "40703810200000752108"], ["БИК", "044525974"], ["Корр. счёт", "30101810145250000974"]];
+const CARDS = [["Карта Сбербанка (НКО)", "2202 2060 1191 8682"], ["Карта Т-Банка (НКО)", "2200 7015 3145 2917"]];
+const ADDR = "663980, Красноярский край, г. Бородино, мкр. Стахановский, д. 12, кв. 28";
+function reqHtml(rows){
+  return `<dl class="req">${rows.map(([k,v]) => `<dt>${k}</dt><dd><span>${v}</span> <button type="button" class="copy" data-copy="${v}" aria-label="Скопировать ${k}">⧉</button></dd>`).join("")}</dl>`;
+}
+document.getElementById("req-block").innerHTML = reqHtml([["ИНН","2445003874"],["КПП","244501001"],["ОГРН","1262400011521"]]) + `<p style="font-size:13px;margin-top:8px">Красноярский край, г. Бородино</p>`;
+document.getElementById("req-dialog").innerHTML = `<p style="margin:0 0 6px">Быстрее всего — переводом на карту организации:</p>` + reqHtml(CARDS) + `<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">Перевод по реквизитам счёта</summary>` + reqHtml([["Получатель","КРБОО «Долгая и достойная жизнь»"]].concat(REQ.filter(r => r[0] !== "ОГРН"))) + `</details>`;
+
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-copy]"); if(!b) return;
+  try{ await navigator.clipboard.writeText(b.dataset.copy); b.textContent = "✓" }
+  catch(err){ const r = document.createRange(); r.selectNodeContents(b.previousElementSibling); getSelection().removeAllRanges(); getSelection().addRange(r) }
+});
+const dlg = document.getElementById("help");
+document.querySelectorAll("[data-help]").forEach(b => b.addEventListener("click", () => dlg.showModal()));
+document.getElementById("help-x").addEventListener("click", () => dlg.close());
+document.getElementById("help-close").addEventListener("click", () => dlg.close());
+dlg.addEventListener("click", e => { if(e.target === dlg) dlg.close() });
+if(location.hash==="#help") dlg.showModal();
+
+const donationBox = document.getElementById("yookassa-donation");
+const donationStatus = document.getElementById("donation-status");
+const amountInput = document.getElementById("custom-amount");
+donationBox.querySelectorAll("[data-amount]").forEach(b => b.addEventListener("click", () => {
+  amountInput.value = b.dataset.amount;
+  donationBox.requestSubmit();
+}));
+donationBox.addEventListener("submit", e => {
+  const amount = Number(amountInput.value);
+  if (!Number.isSafeInteger(amount) || amount < 1) {
+    e.preventDefault();
+    donationStatus.textContent = "Введите сумму от 1 ₽.";
+    amountInput.focus();
+    return;
+  }
+  donationStatus.textContent = "Открываем ЮKassa…";
+});
+</script>
+
+</body>
+</html>
