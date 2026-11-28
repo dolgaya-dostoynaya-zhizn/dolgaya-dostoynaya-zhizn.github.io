@@ -67,10 +67,11 @@ h3{font-size:17px}
 .hotspot.seen .dot{background:var(--ink-soft)}
 .hotspot.clue.seen .dot{background:var(--pine)}
 .suspects{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.sus-card{background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:14px;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform .12s,border-color .15s}
+.sus-card{background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:10px 10px 14px;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;transition:transform .12s,border-color .15s;overflow:hidden}
 .sus-card:hover{border-color:var(--pine)}
 .sus-card:active{transform:scale(.98)}
-.sus-card img{width:104px;height:104px;border-radius:16px;object-fit:cover;display:block;border:2px solid var(--line)}
+.sus-card img{width:100%;aspect-ratio:1/1;border-radius:14px;object-fit:cover;display:block}
+.clue-photo{width:100%;max-height:260px;object-fit:cover;border-radius:16px;display:block;border:1.5px solid var(--line)}
 .hero-video{width:100%;border-radius:var(--r);overflow:hidden;border:1.5px solid var(--line);box-shadow:var(--shadow);background:#1d2a22;aspect-ratio:16/9}
 .hero-video video{width:100%;height:100%;object-fit:cover;display:block}
 .sus-card b{font-size:16px}
@@ -172,9 +173,9 @@ function beep(freq, dur = 0.09, type = "sine", vol = 0.08) {
 function playClue(){ beep(520,0.08); setTimeout(()=>beep(740,0.12),75); }
 function playWin(){ [523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,0.14,"triangle",0.09),i*90)); }
 
-function petPhoto(id, size = 104) {
+function petPhoto(id, size = 220) {
   const map = { ryzhik: "pet-ryzhik.jpg", bobik: "pet-bobik.jpg", musya: "pet-musya.jpg", sharik: "pet-sharik.jpg" };
-  return `<img src="${map[id] || "pet-ryzhik.jpg"}" alt="Питомец" style="width:${size}px;height:${size}px;border-radius:18px;object-fit:cover;display:block;margin:0 auto;border:2px solid var(--line)">`;
+  return `<img src="${map[id] || "pet-ryzhik.jpg"}" alt="Питомец" style="width:${size}px;max-width:100%;aspect-ratio:1/1;border-radius:18px;object-fit:cover;display:block;margin:0 auto;border:2px solid var(--line)">`;
 }
 
 function roomImg(theme) {
@@ -191,12 +192,12 @@ const CASES = [
     solution: "Это кот Рыжик! Только он мог запрыгнуть на высокий стол, оставил рыжую шерстинку на скатерти и проговорился на допросе.",
     rooms: [
       { id: "kitchen", name: "Кухня", theme: "kitchen", spots: [
-        { x: 34, y: 66, icon: "🍽️", label: "Пустая тарелка", clue: true, text: "На краю тарелки — крошки, а рядом зацепилась тонкая рыжая шерстинка." },
+        { x: 34, y: 66, icon: "🍽️", photo: "clue-plate.jpg", label: "Пустая тарелка", clue: true, text: "На краю тарелки — крошки, а рядом зацепилась тонкая рыжая шерстинка." },
         { x: 80, y: 82, icon: "🥣", label: "Миска корма", clue: false, text: "Сухой корм почти не тронут — похитителя интересовала именно котлета." },
         { x: 74, y: 48, icon: "🫖", label: "Столешница", clue: true, text: "Котлета лежала высоко на столе — маленькому щенку туда никак не дотянуться." }
       ]},
       { id: "living", name: "Гостиная", theme: "living", spots: [
-        { x: 28, y: 58, icon: "🛋️", label: "Диван", clue: true, text: "Под подушкой дивана спрятана салфетка с запахом жареной котлеты и следом когтя." },
+        { x: 28, y: 58, icon: "🛋️", photo: "clue-napkin.jpg", label: "Диван", clue: true, text: "Под подушкой дивана спрятана салфетка с запахом жареной котлеты и следом когтя." },
         { x: 52, y: 84, icon: "🧶", label: "Коврик", clue: false, text: "На коврике мирно лежит игрушечная мышка. Ничего подозрительного." }
       ]}
     ],
@@ -215,8 +216,8 @@ const CASES = [
     solution: "Это кошка Муся! Она погналась за синицей за окном, задела горшок, оставила серую шерсть и испачкала лапы в земле.",
     rooms: [
       { id: "living", name: "Гостиная", theme: "living", spots: [
-        { x: 76, y: 40, icon: "🪴", label: "Подоконник", clue: true, text: "Горшок сдвинут прямо к стеклу, а за окном на ветке сидят синицы." },
-        { x: 28, y: 60, icon: "🐾", label: "Плед на диване", clue: true, text: "На пледе — аккуратные маленькие следы земли от кошачьих лапок." }
+        { x: 76, y: 40, icon: "🪴", photo: "clue-geranium.jpg", label: "Подоконник", clue: true, text: "Горшок сдвинут прямо к стеклу, а за окном на ветке сидят синицы." },
+        { x: 28, y: 60, icon: "🐾", photo: "clue-paws.jpg", label: "Плед на диване", clue: true, text: "На пледе — аккуратные маленькие следы земли от кошачьих лапок." }
       ]},
       { id: "hall", name: "Прихожая", theme: "hall", spots: [
         { x: 72, y: 58, icon: "🪞", label: "Тумба", clue: true, text: "На тумбе рядом с зеркалом прилипла пушистая серая шерстинка и комочек земли." },
@@ -243,7 +244,7 @@ const CASES = [
       ]},
       { id: "living", name: "Гостиная", theme: "living", spots: [
         { x: 52, y: 84, icon: "🦴", label: "Край ковра", clue: true, text: "На ковре валяется резиновая косточка, а рядом — ниточка от тапка." },
-        { x: 28, y: 66, icon: "🔍", label: "Под диваном", clue: true, text: "Из-под дивана торчит краешек тапка со следами крошечных щенячьих зубок!" }
+        { x: 28, y: 66, icon: "🔍", photo: "clue-slipper.jpg", label: "Под диваном", clue: true, text: "Из-под дивана торчит краешек тапка со следами крошечных щенячьих зубок!" }
       ]}
     ],
     suspects: [
@@ -319,8 +320,11 @@ function inspectSpot(idx) {
     beep(340, 0.06);
   }
   renderRooms();
+  const media = s.photo
+    ? `<img class="clue-photo" src="${s.photo}" alt="${s.label}">`
+    : `<div style="font-size:48px;text-align:center;line-height:1">${s.icon || "🔍"}</div>`;
   openSheet(`<div class="sheet-head"><h3>${s.clue ? "🔍 Найдена улика!" : s.label}</h3><button class="close-x" type="button">×</button></div>
-    <div style="font-size:48px;text-align:center;line-height:1">${s.icon || "🔍"}</div>
+    ${media}
     <div class="bubble">${s.text}</div>
     <button class="btn main" type="button" id="sheet-ok">Понятно</button>`);
   $("#sheet-ok").addEventListener("click", closeSheet);
@@ -332,7 +336,7 @@ function renderNotes() {
 }
 function renderSuspects() {
   $("#suspects-grid").innerHTML = currentCase.suspects.map(s => `<button class="sus-card" data-sus="${s.id}" type="button">
-    ${petPhoto(s.id, 104)}<b>${s.name}</b><small>${s.role}</small>
+    <img src="pet-${s.id}.jpg" alt="${s.name}"><b>${s.name}</b><small>${s.role}</small>
   </button>`).join("");
   $("#suspects-grid").querySelectorAll("[data-sus]").forEach(b => b.addEventListener("click", () => openInterrogation(b.dataset.sus)));
 }
@@ -340,7 +344,7 @@ function openInterrogation(id) {
   beep(420, 0.06);
   const s = currentCase.suspects.find(x => x.id === id);
   openSheet(`<div class="sheet-head"><h3>${s.name}</h3><button class="close-x" type="button">×</button></div>
-    ${petPhoto(s.id, 128)}
+    ${petPhoto(s.id, 220)}
     <div class="bubble" id="sus-reply">«Привет! О чём хочешь спросить?»</div>
     <div class="q-list">
       <button class="btn ghost" type="button" id="q1">«Где ты был в это время?»</button>

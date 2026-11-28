@@ -273,7 +273,6 @@ dialog::backdrop{background:rgba(10,20,15,.55)}
     <p>Телефон: <a href="tel:89135502195">8-913-550-21-95</a> · E-mail: <a href="mailto:nat93942274@yandex.ru">nat93942274@yandex.ru</a></p>
     <p>Некоммерческая организация, зарегистрирована 7 июля 2026 года. Поддерживаем владельцев животных с особыми потребностями и волонтёров, помогающих животным без владельцев.</p>
     <p><a href="https://vk.ru/dobrye_ryki_borodino" target="_blank" rel="noopener">Группа ВКонтакте</a> · <a href="https://ok.ru/group/51751263207565" target="_blank" rel="noopener">Группа в Одноклассниках</a></p>
-    <div id="req-block"></div>
     <p style="font-size:13px">О покупках и помощи рассказываем в наших социальных сетях.</p>
   </div>
 </footer>
@@ -298,6 +297,7 @@ dialog::backdrop{background:rgba(10,20,15,.55)}
       <p class="donation-status" id="donation-status" role="status" aria-live="polite"></p>
       <p style="font-size:13px;color:var(--ink-soft)">Оплата откроется на странице ЮKassa.</p>
     </form>
+    <div id="req-block" style="border-top:1.5px solid var(--line);padding-top:14px;font-size:14px"></div>
     <p class="need" style="margin:0">Спасибо за любую помощь.</p>
     <button class="btn alt" type="button" id="help-close">Закрыть</button>
   </div>
@@ -313,7 +313,7 @@ const REQ = [
 function reqHtml(rows){
   return `<dl class="req">${rows.map(([k,v]) => `<dt>${k}</dt><dd><span>${v}</span></dd>`).join("")}</dl>`;
 }
-document.getElementById("req-block").innerHTML = `<h4 style="color:var(--ink);margin:0 0 10px">Реквизиты организации для перевода</h4>` + reqHtml([["Получатель","КРБОО «Долгая и достойная жизнь»"], ...REQ]);
+document.getElementById("req-block").innerHTML = `<h4 style="color:var(--ink);margin:0 0 8px;font-size:15px">Или перевод по реквизитам из любого банка</h4>` + reqHtml([["Получатель","КРБОО «Долгая и достойная жизнь»"], ...REQ]);
 const dlg = document.getElementById("help");
 document.querySelectorAll("[data-help]").forEach(b => b.addEventListener("click", () => dlg.showModal()));
 document.getElementById("help-x").addEventListener("click", () => dlg.close());
