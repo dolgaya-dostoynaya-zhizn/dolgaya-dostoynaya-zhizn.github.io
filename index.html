@@ -183,6 +183,19 @@ dialog::backdrop{background:rgba(10,20,15,.55)}
         <div class="price special"><span class="sum">около 15 000 ₽</span><b>Лечебный корм</b><small>Ориентир для специального рациона, который может назначить ветеринар.</small></div>
       </div>
       <p class="cost-note">Это ориентиры, а не фиксированная цена. Реальные расходы зависят от потребностей животных и стоимости на момент закупки. Пожертвовать можно любую сумму.</p>
+      <div id="goal-card" style="background:var(--surface);border:1px solid rgba(29,42,34,.1);border-radius:20px;padding:20px 22px;display:grid;gap:12px" aria-label="Ход сбора">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px">
+          <strong style="font-size:18px">Сбор: цель <span id="goal-target">22 000 ₽</span></strong>
+          <span id="goal-percent" style="font-weight:700;color:var(--pine)">0%</span>
+        </div>
+        <div style="height:14px;background:rgba(29,42,34,.1);border-radius:999px;overflow:hidden">
+          <div id="goal-bar" style="height:100%;width:0%;background:var(--pine);border-radius:999px;transition:width .5s ease"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:15px;color:var(--ink-soft)">
+          <span>Собрано: <strong id="goal-raised" style="color:var(--ink)">0 ₽</strong></span>
+          <span>Осталось: <strong id="goal-remaining" style="color:var(--ink)">22 000 ₽</strong></span>
+        </div>
+      </div>
       <button class="btn main" data-help style="align-self:flex-start">Помочь любой суммой</button>
     </div>
   </section>
@@ -330,6 +343,24 @@ donationBox.addEventListener("submit", e => {
   }
   donationStatus.textContent = "Открываем ЮKassa…";
 });
+
+(async function loadGoalProgress() {
+  const fmt = n => Math.max(0, Math.round(Number(n) || 0)).toLocaleString("ru-RU") + " ₽";
+  try {
+    const res = await fetch("https://dolgaya-dostoynaya-zhizn-progress.lldupyll22.workers.dev/progress", { cache: "no-store" });
+    if (!res.ok) return;
+    const data = await res.json();
+    const goal = Number(data.goal) || 22000;
+    const raised = Math.max(0, Math.round(Number(data.raised) || 0));
+    const remaining = Math.max(0, goal - raised);
+    const percent = Math.min(100, Math.round((raised / goal) * 100));
+    document.getElementById("goal-target").textContent = fmt(goal);
+    document.getElementById("goal-raised").textContent = fmt(raised);
+    document.getElementById("goal-remaining").textContent = fmt(remaining);
+    document.getElementById("goal-percent").textContent = percent + "%";
+    document.getElementById("goal-bar").style.width = percent + "%";
+  } catch (e) {}
+})();
 </script>
 
 </body>
