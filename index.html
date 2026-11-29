@@ -30,12 +30,12 @@ body{background:var(--bg);color:var(--ink);font:17px/1.55 var(--body);margin:0}
 .wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 section{padding-block:44px}
 h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0;text-wrap:balance;font-weight:800}
-h1{font-size:clamp(30px,7.5vw,48px)}
+h1{font-size:clamp(26px,5vw,38px)}
 h2{font-size:clamp(23px,5vw,30px);margin-bottom:14px}
 h3{font-size:18px;font-weight:600}
 p{margin:0}
 .eyebrow{font:600 13px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--pine)}
-.lead{font-size:19px;color:var(--ink-soft);max-width:60ch}
+.lead{font-size:18px;line-height:1.55;color:var(--ink-soft);max-width:60ch}
 .stack{display:flex;flex-direction:column;gap:14px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;padding:15px 24px;font:700 17px var(--body);
   text-decoration:none;border:0;cursor:pointer;transition:transform .1s}
@@ -49,8 +49,10 @@ p{margin:0}
 header.hero{background:var(--pine);color:#f3f5ef;padding-block:34px 40px}
 :root[data-theme="dark"] header.hero{background:#173a2c}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) header.hero{background:#173a2c}}
-.hero .eyebrow{color:var(--straw);display:inline-flex;align-items:center;gap:10px;padding:6px 14px;border-top:2px solid var(--straw);border-bottom:2px solid var(--straw);background:rgba(242,193,78,.10);border-radius:6px;width:fit-content}
-.hero .lead{color:#cfe0d5}
+.hero .eyebrow{color:var(--straw);display:inline-flex;align-items:center;padding:6px 0;border-top:2px solid var(--straw);border-bottom:2px solid var(--straw);width:fit-content}
+.hero .lead{color:#dbe8df;font-size:18px;line-height:1.55}
+.hero .lead-note{color:#dbe8df;font-size:18px;line-height:1.55;border-left:3px solid rgba(242,193,78,.55);background:rgba(243,245,239,.06);padding:12px 16px;border-radius:0 12px 12px 0}
+.hero .lead-note b{color:inherit;font-weight:inherit}
 .hero-grid{display:grid;gap:22px;align-items:center}
 @media (min-width:640px){.hero-grid{grid-template-columns:1.3fr 1fr}}
 .hero svg{width:100%;height:auto;max-width:300px;justify-self:center}
@@ -63,7 +65,7 @@ header.hero{background:var(--pine);color:#f3f5ef;padding-block:34px 40px}
 .price{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:6px}
 .price .sum{font:800 26px var(--display);color:var(--pine);font-variant-numeric:tabular-nums}
 .price.special{border-color:var(--straw);background:var(--straw-soft)}
-.price small{color:var(--ink-soft)}
+.price small{color:var(--ink-soft);font-size:15px;line-height:1.5}
 .costs{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr))}
 .costs .price{min-width:0}
 @media (max-width:620px){.costs{grid-template-columns:1fr}}
@@ -110,7 +112,7 @@ dialog::backdrop{background:rgba(10,20,15,.55)}
 .gift-actions{display:flex;flex-wrap:wrap;gap:10px}
 .family-story{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--r);padding:20px}
 .family-story p{max-width:68ch}
-.family-story .story-lead{font-size:19px;line-height:1.5;font-weight:700}
+.family-story .story-lead{font-size:18px;line-height:1.55;font-weight:700}
 .family-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .family-gallery figure{margin:0;overflow:hidden;border-radius:16px;background:var(--pine-soft);aspect-ratio:4/3}
 .family-gallery img{display:block;width:100%;height:100%;object-fit:cover}
@@ -119,7 +121,7 @@ dialog::backdrop{background:rgba(10,20,15,.55)}
 .amounts{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .amount{border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;padding:12px;font:700 16px var(--body);cursor:pointer;text-align:left}
 .amount[aria-pressed="true"]{border-color:var(--pine);background:var(--pine-soft)}
-.amount small{display:block;font-weight:400;color:var(--ink-soft);font-size:13px}
+.amount small{display:block;font-weight:400;color:var(--ink-soft);font-size:14px}
 .amount:focus-visible,.copy:focus-visible{outline:3px solid var(--straw);outline-offset:3px}
 .custom-amount{display:flex;align-items:center;gap:8px}
 .custom-amount input{width:100%;min-width:0;padding:13px 14px;border:2px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font:700 17px var(--body)}
@@ -135,26 +137,57 @@ dialog::backdrop{background:rgba(10,20,15,.55)}
       <span class="eyebrow">КРБОО «Долгая и достойная жизнь»</span>
       <h1>Они не прошли мимо. Теперь помочь нужно им.</h1>
       <p class="lead">Поддерживаем людей, которые заботятся о животных с улицы, пожилых и больных животных. Помогаем с кормом, лечением и необходимым уходом.</p>
-      <p style="font-size:15px;color:#e4efe8;margin:0">А в благодарность для каждого гостя мы сделали бесплатную мини-игру про животных «Хвостатый детектив» — можно просто сыграть, а если откликнется, поддержать сбор.</p>
+      <p class="lead-note">В благодарность для каждого гостя мы сделали бесплатную мини-игру про животных <b>«Хвостатый детектив»</b> — можно просто сыграть, а если откликнется, поддержать сбор.</p>
       <div class="btns">
         <button class="btn main" data-help>Помочь животным</button>
         <a class="btn alt" href="igra-nf5krx8v.html">Сыграть в «Хвостатого детектива»</a>
       </div>
     </div>
-    <svg viewBox="0 0 300 240" aria-hidden="true">
-      <path d="M40 120 L150 40 L260 120 V220 H40 Z" fill="#f3f5ef" opacity=".12"/>
-      <path d="M30 124 L150 34 L270 124" fill="none" stroke="#f2c14e" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-      <rect x="120" y="150" width="60" height="70" rx="8" fill="#f2c14e" opacity=".9"/>
-      <!-- собака -->
-      <ellipse cx="88" cy="196" rx="34" ry="22" fill="#d9a066"/><circle cx="66" cy="168" r="20" fill="#d9a066"/>
-      <path d="M50 158 l-6 -20 l16 10 z M80 154 l10 -18 l4 20 z" fill="#b97f45"/><circle cx="60" cy="166" r="3" fill="#1d2a22"/><circle cx="72" cy="166" r="3" fill="#1d2a22"/>
-      <ellipse cx="66" cy="176" rx="5" ry="3.5" fill="#1d2a22"/>
-      <!-- кошка -->
-      <ellipse cx="222" cy="200" rx="26" ry="18" fill="#9fb0a4"/><circle cx="236" cy="174" r="17" fill="#9fb0a4"/>
-      <path d="M224 164 l2 -18 l12 12 z M246 160 l6 -16 l4 18 z" fill="#9fb0a4"/><circle cx="231" cy="173" r="2.6" fill="#1d2a22"/><circle cx="242" cy="173" r="2.6" fill="#1d2a22"/>
-      <path d="M196 206 q-24 -6 -18 -30" fill="none" stroke="#9fb0a4" stroke-width="7" stroke-linecap="round"/>
-      <!-- миска -->
-      <path d="M128 222 h44 l-6 -16 h-32 z" fill="#1f4d3a" stroke="#f3f5ef" stroke-width="2"/><ellipse cx="150" cy="206" rx="16" ry="4" fill="#d9a066"/>
+    <svg viewBox="0 0 340 270" aria-hidden="true" style="max-width:320px">
+      <!-- Мягкая круглая подложка-медальон -->
+      <circle cx="170" cy="144" r="112" fill="#173c2d"/>
+      <circle cx="170" cy="144" r="112" fill="none" stroke="#f2c14e" stroke-width="1.5" opacity=".32"/>
+
+      <!-- Домик: строгие чистые линии в точном цвете кнопки #f2c14e -->
+      <path d="M58 128 L170 42 L282 128" fill="none" stroke="#f2c14e" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M84 114 V224 H256 V114" fill="none" stroke="#f3f5ef" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" opacity=".28"/>
+      <!-- Тёплое золотое сердечко под коньком крыши -->
+      <path d="M170 98 C170 98 153 86 153 75 C153 68 159 64 164 64 C167 64 169 66 170 69 C171 66 173 64 176 64 C181 64 187 68 187 75 C187 86 170 98 170 98 Z" fill="#f2c14e"/>
+
+      <!-- Благородный силуэт собаки (слева, повернута к кошке) -->
+      <path d="M104 222
+               C96 222 92 214 96 204
+               C101 190 105 170 112 156
+               C116 147 113 137 115 129
+               C117 121 124 115 133 115
+               C137 115 141 116 144 118
+               C148 114 156 115 160 121
+               C164 127 162 135 156 138
+               C152 140 148 140 145 142
+               C144 152 150 163 154 176
+               C158 189 158 206 157 222
+               Z" fill="#f3f5ef"/>
+      <!-- Висячее ушко собаки (негативный/глубокий акцент) -->
+      <path d="M127 122 C119 125 117 137 121 146 C125 152 132 148 134 140 C136 133 133 123 127 122 Z" fill="#1f4d3a"/>
+      <!-- Хвостик собаки -->
+      <path d="M99 208 C84 202 80 184 89 172" fill="none" stroke="#f3f5ef" stroke-width="8" stroke-linecap="round"/>
+      <!-- Тонкий золотой ошейник -->
+      <path d="M119 149 Q135 155 146 149" fill="none" stroke="#f2c14e" stroke-width="4" stroke-linecap="round"/>
+
+      <!-- Благородный силуэт кошки (справа, прижалась к собаке) -->
+      <path d="M180 222
+               C180 202 184 180 192 168
+               C196 162 197 154 196 146
+               L194 129 L207 139
+               C212 137 219 137 224 139
+               L236 129 L234 146
+               C237 153 236 162 232 169
+               C241 182 244 202 242 222
+               Z" fill="#f3f5ef"/>
+      <!-- Изящный закрученный хвост кошки -->
+      <path d="M238 217 C258 217 265 198 256 184 C250 175 241 178 242 186" fill="none" stroke="#f3f5ef" stroke-width="7.5" stroke-linecap="round"/>
+      <!-- Мягкая золотая линия-объятие на земле -->
+      <line x1="78" y1="224" x2="262" y2="224" stroke="#f2c14e" stroke-width="4" stroke-linecap="round"/>
     </svg>
   </div>
 </header>
@@ -170,12 +203,12 @@ dialog::backdrop{background:rgba(10,20,15,.55)}
         <div style="height:14px;background:rgba(29,42,34,.1);border-radius:999px;overflow:hidden">
           <div id="goal-bar" style="height:100%;width:0%;background:var(--pine);border-radius:999px;transition:width .5s ease"></div>
         </div>
-        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:15px;color:var(--ink-soft)">
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:16px;color:var(--ink-soft)">
           <span>Собрано: <strong id="goal-raised" style="color:var(--ink)">0 ₽</strong></span>
           <span>Осталось: <strong id="goal-remaining" style="color:var(--ink)">22 000 ₽</strong></span>
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding-top:4px">
-          <small style="color:var(--ink-soft);font-size:13px">Обновляется автоматически после пожертвования через ЮKassa.</small>
+          <small style="color:var(--ink-soft);font-size:14px">Обновляется автоматически после пожертвования через ЮKassa.</small>
           <button class="btn main" data-help style="padding:12px 20px;font-size:15px">Поддержать сбор</button>
         </div>
       </div>
@@ -188,7 +221,7 @@ dialog::backdrop{background:rgba(10,20,15,.55)}
       <p class="lead">Забота о животном не заканчивается спасением. Пожилым и больным животным нужны корм, лекарства и помощь ветеринара каждый день. Вы можете поддержать эту работу любой удобной суммой.</p>
       <div class="costs" aria-label="Примеры расходов на корм">
         <div class="price"><span class="sum">около 3 500 ₽</span><b>Корм для кошек</b><small>Примерная стоимость мешка сухого корма весом 10 кг.</small></div>
-        <div class="price"><span class="sum">около 5 000 ₽</span><b>Корм для собак</b><small>Примерная стоимость мешка сухого корма весом 10 кг.</small></div>
+        <div class="price"><span class="sum">около 5 000 ₽</span><b>Корм для собак</b><small>Примерная стоимость мешка сухого корма весом 15 кг.</small></div>
         <div class="price special"><span class="sum">около 15 000 ₽</span><b>Лечебный корм</b><small>Ориентир для специального рациона, который может назначить ветеринар.</small></div>
       </div>
       <p class="cost-note">Это ориентиры, а не фиксированная цена. Реальные расходы зависят от потребностей животных и стоимости на момент закупки. Пожертвовать можно любую сумму.</p>
@@ -287,7 +320,7 @@ dialog::backdrop{background:rgba(10,20,15,.55)}
     <p>Телефон: <a href="tel:89135502195">8-913-550-21-95</a> · E-mail: <a href="mailto:nat93942274@yandex.ru">nat93942274@yandex.ru</a></p>
     <p>Некоммерческая организация, зарегистрирована 7 июля 2026 года. Поддерживаем владельцев животных с особыми потребностями и волонтёров, помогающих животным без владельцев.</p>
     <p><a href="https://vk.ru/dobrye_ryki_borodino" target="_blank" rel="noopener">Группа ВКонтакте</a> · <a href="https://ok.ru/group/51751263207565" target="_blank" rel="noopener">Группа в Одноклассниках</a></p>
-    <p style="font-size:13px">О покупках и помощи рассказываем в наших социальных сетях.</p>
+    <p style="font-size:14px">О покупках и помощи рассказываем в наших социальных сетях.</p>
   </div>
 </footer>
 
@@ -309,9 +342,9 @@ dialog::backdrop{background:rgba(10,20,15,.55)}
         <button class="btn main" type="submit">Пожертвовать</button>
       </div>
       <p class="donation-status" id="donation-status" role="status" aria-live="polite"></p>
-      <p style="font-size:13px;color:var(--ink-soft)">Оплата откроется на странице ЮKassa.</p>
+      <p style="font-size:14px;color:var(--ink-soft)">Оплата откроется на странице ЮKassa.</p>
     </form>
-    <div id="req-block" style="border-top:1.5px solid var(--line);padding-top:14px;font-size:14px"></div>
+    <div id="req-block" style="border-top:1.5px solid var(--line);padding-top:14px;font-size:15px"></div>
     <p class="need" style="margin:0">Спасибо за любую помощь.</p>
     <button class="btn alt" type="button" id="help-close">Закрыть</button>
   </div>
