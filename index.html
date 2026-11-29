@@ -209,7 +209,7 @@ dialog::backdrop{background:rgba(10,20,15,.55)}
         </div>
         <div id="goal-recent" style="display:none;flex-wrap:wrap;gap:8px;padding-top:2px" aria-label="Последние поступления"></div>
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding-top:4px">
-          <small style="color:var(--ink-soft);font-size:14px">Обновляется автоматически после пожертвования через ЮKassa.</small>
+          <small id="goal-sync" role="status" style="color:var(--ink-soft);font-size:14px">Проверяем поступления через ЮKassa.</small>
           <button class="btn main" data-help style="padding:12px 20px;font-size:15px">Поддержать сбор</button>
         </div>
       </div>
@@ -419,11 +419,11 @@ function fmtRecentDate(iso) {
   return d.toLocaleDateString("ru-RU", { day: "numeric", month: "short" });
 }
 
-(async function loadGoalProgress() {
+async function loadGoalProgress() {
   const fmt = n => Math.max(0, Math.round(Number(n) || 0)).toLocaleString("ru-RU") + " ₽";
   try {
     const res = await fetch("https://dolgaya-dostoynaya-zhizn-progress.lldupyll22.workers.dev/progress", { cache: "no-store" });
-    if (!res.ok) return;
+    if (!res.ok) throw new Error("Progress unavailable");
     const data = await res.json();
     const goal = Number(data.goal) || 22000;
     const raised = Math.max(0, Math.round(Number(data.raised) || 0));
@@ -434,6 +434,9 @@ function fmtRecentDate(iso) {
     document.getElementById("goal-remaining").textContent = fmt(remaining);
     document.getElementById("goal-percent").textContent = percent + "%";
     document.getElementById("goal-bar").style.width = percent + "%";
+    document.getElementById("goal-sync").textContent = data.stale
+      ? "Новые данные временно недоступны. Показана сумма последней сверки."
+      : "Сверяем платежи с ЮKassa раз в 5 минут. Открытая страница обновляется сама.";
     const recentEl = document.getElementById("goal-recent");
     if (recentEl && Array.isArray(data.recent) && data.recent.length) {
       recentEl.style.display = "flex";
@@ -441,8 +444,15 @@ function fmtRecentDate(iso) {
         `<span style="background:var(--pine-soft);color:var(--pine);border-radius:999px;padding:4px 11px;font-size:13px;font-weight:700">+${Number(r.amount).toLocaleString("ru-RU")} ₽ · ${fmtRecentDate(r.at)}</span>`
       ).join("");
     }
-  } catch (e) {}
-})();
+  } catch (e) {
+    document.getElementById("goal-sync").textContent = "Сумма временно недоступна. Попробуйте позже.";
+  }
+}
+loadGoalProgress();
+setInterval(loadGoalProgress, 60 * 1000);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) loadGoalProgress();
+});
 
 const thanksDlg = document.getElementById("thanks-dlg");
 if (thanksDlg) {
