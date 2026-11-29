@@ -207,6 +207,7 @@ dialog::backdrop{background:rgba(10,20,15,.55)}
           <span>Собрано: <strong id="goal-raised" style="color:var(--ink)">0 ₽</strong></span>
           <span>Осталось: <strong id="goal-remaining" style="color:var(--ink)">22 000 ₽</strong></span>
         </div>
+        <div id="goal-recent" style="display:none;flex-wrap:wrap;gap:8px;padding-top:2px" aria-label="Последние поступления"></div>
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding-top:4px">
           <small style="color:var(--ink-soft);font-size:14px">Обновляется автоматически после пожертвования через ЮKassa.</small>
           <button class="btn main" data-help style="padding:12px 20px;font-size:15px">Поддержать сбор</button>
@@ -331,22 +332,37 @@ dialog::backdrop{background:rgba(10,20,15,.55)}
     <form id="yookassa-donation" class="stack" action="https://yookassa.ru/integration/simplepay/payment" method="post" accept-charset="utf-8">
       <input name="shopId" type="hidden" value="1528494">
       <input name="customerNumber" type="hidden" value="Добровольное пожертвование на уставную деятельность КРБОО «Долгая и достойная жизнь»">
+      <input name="shopSuccessURL" type="hidden" value="https://dolgaya-dostoynaya-zhizn.github.io/?thanks=1">
       <div class="amounts" aria-label="Выберите сумму пожертвования">
-        <button type="button" class="amount" data-amount="200">200 ₽</button>
-        <button type="button" class="amount" data-amount="500">500 ₽</button>
-        <button type="button" class="amount" data-amount="1000">1 000 ₽</button>
-        <button type="button" class="amount" data-amount="2000">2 000 ₽</button>
+        <button type="button" class="amount" data-amount="200" aria-pressed="false">200 ₽<small>сытый день для кошки</small></button>
+        <button type="button" class="amount" data-amount="500" aria-pressed="false">500 ₽<small>лекарства или обработка</small></button>
+        <button type="button" class="amount" data-amount="1000" aria-pressed="false">1 000 ₽<small>часть мешка корма</small></button>
+        <button type="button" class="amount" data-amount="2000" aria-pressed="false">2 000 ₽<small>помощь с ветеринаром</small></button>
       </div>
       <div class="custom-amount">
         <input id="custom-amount" name="sum" type="number" min="1" step="1" inputmode="numeric" placeholder="Или своя сумма, ₽" aria-label="Своя сумма пожертвования" required>
         <button class="btn main" type="submit">Пожертвовать</button>
       </div>
       <p class="donation-status" id="donation-status" role="status" aria-live="polite"></p>
-      <p style="font-size:14px;color:var(--ink-soft)">Оплата откроется на странице ЮKassa.</p>
+      <p style="font-size:14px;color:var(--ink-soft)">Сначала выберите сумму или введите свою, затем нажмите «Пожертвовать» — оплата откроется на странице ЮKassa.</p>
     </form>
     <div id="req-block" style="border-top:1.5px solid var(--line);padding-top:14px;font-size:15px"></div>
     <p class="need" style="margin:0">Спасибо за любую помощь.</p>
     <button class="btn alt" type="button" id="help-close">Закрыть</button>
+  </div>
+</dialog>
+
+<dialog id="thanks-dlg">
+  <div class="stack" style="text-align:center">
+    <div style="display:flex;justify-content:flex-end"><button type="button" class="copy" id="thanks-x" aria-label="Закрыть" style="font-size:22px;padding:4px 12px;min-width:44px;min-height:44px">×</button></div>
+    <div style="width:72px;height:72px;margin:0 auto;border-radius:50%;background:var(--pine-soft);display:grid;place-items:center">
+      <svg viewBox="0 0 36 36" width="38" height="38" aria-hidden="true"><path d="M18 30 C18 30 5 21 5 12.5 C5 8 8.5 5 12.5 5 C15 5 17 6.4 18 8.5 C19 6.4 21 5 23.5 5 C27.5 5 31 8 31 12.5 C31 21 18 30 18 30 Z" fill="#1f4d3a"/></svg>
+    </div>
+    <h2 style="margin:0">Спасибо, что не прошли мимо!</h2>
+    <p style="color:var(--ink-soft)">Ваше пожертвование помогает покупать корм, лекарства и оплачивать помощь ветеринаров. Вы сделали чей-то день теплее и сытнее.</p>
+    <div style="background:var(--straw-soft);border-radius:14px;padding:12px 14px;font-size:14px;color:var(--ink)">Если расскажете о сайте друзьям — помощь смогут получить ещё больше животных.</div>
+    <button class="btn main" type="button" id="thanks-share">Поделиться с друзьями</button>
+    <a class="btn alt" href="igra-nf5krx8v.html">Сыграть в «Хвостатого детектива»</a>
   </div>
 </dialog>
 
@@ -371,10 +387,16 @@ if(location.hash==="#help") dlg.showModal();
 const donationBox = document.getElementById("yookassa-donation");
 const donationStatus = document.getElementById("donation-status");
 const amountInput = document.getElementById("custom-amount");
-donationBox.querySelectorAll("[data-amount]").forEach(b => b.addEventListener("click", () => {
+const amountBtns = donationBox.querySelectorAll("[data-amount]");
+amountBtns.forEach(b => b.addEventListener("click", () => {
   amountInput.value = b.dataset.amount;
-  donationBox.requestSubmit();
+  amountBtns.forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+  donationStatus.textContent = `Выбрано ${Number(b.dataset.amount).toLocaleString("ru-RU")} ₽. Нажмите «Пожертвовать», чтобы перейти к оплате.`;
 }));
+amountInput.addEventListener("input", () => {
+  amountBtns.forEach(x => x.setAttribute("aria-pressed", x.dataset.amount === amountInput.value ? "true" : "false"));
+  donationStatus.textContent = "";
+});
 donationBox.addEventListener("submit", e => {
   const amount = Number(amountInput.value);
   if (!Number.isSafeInteger(amount) || amount < 1) {
@@ -385,6 +407,17 @@ donationBox.addEventListener("submit", e => {
   }
   donationStatus.textContent = "Открываем ЮKassa…";
 });
+
+function fmtRecentDate(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (isNaN(d)) return "";
+  const now = new Date();
+  const diffDays = Math.floor((new Date(now.toDateString()) - new Date(d.toDateString())) / 86400000);
+  if (diffDays <= 0) return "сегодня";
+  if (diffDays === 1) return "вчера";
+  return d.toLocaleDateString("ru-RU", { day: "numeric", month: "short" });
+}
 
 (async function loadGoalProgress() {
   const fmt = n => Math.max(0, Math.round(Number(n) || 0)).toLocaleString("ru-RU") + " ₽";
@@ -401,8 +434,29 @@ donationBox.addEventListener("submit", e => {
     document.getElementById("goal-remaining").textContent = fmt(remaining);
     document.getElementById("goal-percent").textContent = percent + "%";
     document.getElementById("goal-bar").style.width = percent + "%";
+    const recentEl = document.getElementById("goal-recent");
+    if (recentEl && Array.isArray(data.recent) && data.recent.length) {
+      recentEl.style.display = "flex";
+      recentEl.innerHTML = data.recent.slice(0, 3).map(r =>
+        `<span style="background:var(--pine-soft);color:var(--pine);border-radius:999px;padding:4px 11px;font-size:13px;font-weight:700">+${Number(r.amount).toLocaleString("ru-RU")} ₽ · ${fmtRecentDate(r.at)}</span>`
+      ).join("");
+    }
   } catch (e) {}
 })();
+
+const thanksDlg = document.getElementById("thanks-dlg");
+if (thanksDlg) {
+  document.getElementById("thanks-x").addEventListener("click", () => thanksDlg.close());
+  thanksDlg.addEventListener("click", e => { if (e.target === thanksDlg) thanksDlg.close(); });
+  document.getElementById("thanks-share").addEventListener("click", () => {
+    const btn = document.getElementById("share-site");
+    if (btn) btn.click();
+  });
+  if (new URLSearchParams(location.search).get("thanks") === "1") {
+    thanksDlg.showModal();
+    history.replaceState(null, "", location.pathname);
+  }
+}
 
 const copyPvz = document.getElementById("copy-pvz");
 if (copyPvz) {
