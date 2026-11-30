@@ -125,6 +125,8 @@ dialog::backdrop{background:rgba(10,20,15,.55)}
 .amount:focus-visible,.copy:focus-visible{outline:3px solid var(--straw);outline-offset:3px}
 .custom-amount{display:flex;align-items:center;gap:8px}
 .custom-amount input{width:100%;min-width:0;padding:13px 14px;border:2px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font:700 17px var(--body)}
+.payment-actions{display:grid;gap:8px}
+.payment-actions .btn{width:100%}
 .donation-status{min-height:24px;font-size:14px;color:var(--ink-soft)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -330,10 +332,7 @@ dialog::backdrop{background:rgba(10,20,15,.55)}
   <div class="stack" id="help-form">
     <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">Помочь животным</h2><button type="button" class="copy" id="help-x" aria-label="Закрыть окно помощи" style="font-size:22px;padding:4px 12px;min-width:44px;min-height:44px">×</button></div>
     <p>Пожертвование добровольное. Выберите удобную сумму или укажите свою.</p>
-    <form id="yookassa-donation" class="stack" action="https://yookassa.ru/integration/simplepay/payment" method="post" accept-charset="utf-8">
-      <input name="shopId" type="hidden" value="1528494">
-      <input name="customerNumber" type="hidden" value="Добровольное пожертвование на уставную деятельность КРБОО «Долгая и достойная жизнь»">
-      <input name="shopSuccessURL" type="hidden" value="https://dolgaya-dostoynaya-zhizn.github.io/?thanks=1">
+    <form id="yookassa-donation" class="stack">
       <div class="amounts" aria-label="Выберите сумму пожертвования">
         <button type="button" class="amount" data-amount="200" aria-pressed="false">200 ₽<small>сытый день для кошки</small></button>
         <button type="button" class="amount" data-amount="500" aria-pressed="false">500 ₽<small>лекарства или обработка</small></button>
@@ -342,10 +341,14 @@ dialog::backdrop{background:rgba(10,20,15,.55)}
       </div>
       <div class="custom-amount">
         <input id="custom-amount" name="sum" type="number" min="1" step="1" inputmode="numeric" placeholder="Или своя сумма, ₽" aria-label="Своя сумма пожертвования" required>
-        <button class="btn main" type="submit">Пожертвовать</button>
+      </div>
+      <div class="payment-actions">
+        <button class="btn main" type="submit" data-method="sbp">Пожертвовать через СБП</button>
+        <button class="btn alt" type="button" data-method="card">Банковской картой</button>
+        <button class="btn alt" type="button" data-method="sberpay">Через SberPay</button>
       </div>
       <p class="donation-status" id="donation-status" role="status" aria-live="polite"></p>
-      <p style="font-size:14px;color:var(--ink-soft)">Сначала выберите сумму или введите свою, затем нажмите «Пожертвовать» — оплата откроется на странице ЮKassa.</p>
+      <p style="font-size:14px;color:var(--ink-soft)">Сначала выберите сумму или введите свою, затем выберите способ. Оплата откроется на странице ЮKassa.</p>
       <p style="font-size:14px;color:var(--ink-soft)">Совершая пожертвование, вы принимаете условия <a href="public-offer.pdf" target="_blank" rel="noopener">публичной оферты</a>.</p>
     </form>
     <div id="req-block" style="border-top:1.5px solid var(--line);padding-top:14px;font-size:15px"></div>
@@ -394,22 +397,46 @@ const amountBtns = donationBox.querySelectorAll("[data-amount]");
 amountBtns.forEach(b => b.addEventListener("click", () => {
   amountInput.value = b.dataset.amount;
   amountBtns.forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
-  donationStatus.textContent = `Выбрано ${Number(b.dataset.amount).toLocaleString("ru-RU")} ₽. Нажмите «Пожертвовать», чтобы перейти к оплате.`;
+  donationStatus.textContent = `Выбрано ${Number(b.dataset.amount).toLocaleString("ru-RU")} ₽. Выберите способ оплаты.`;
 }));
 amountInput.addEventListener("input", () => {
   amountBtns.forEach(x => x.setAttribute("aria-pressed", x.dataset.amount === amountInput.value ? "true" : "false"));
   donationStatus.textContent = "";
 });
 donationBox.addEventListener("submit", e => {
+  e.preventDefault();
+  startDonation("sbp");
+});
+donationBox.querySelectorAll('[data-method="card"], [data-method="sberpay"]').forEach(button => {
+  button.addEventListener("click", () => startDonation(button.dataset.method));
+});
+let donationStarting = false;
+async function startDonation(method) {
+  if (donationStarting) return;
   const amount = Number(amountInput.value);
-  if (!Number.isSafeInteger(amount) || amount < 1) {
-    e.preventDefault();
-    donationStatus.textContent = "Введите сумму от 1 ₽.";
+  if (!Number.isSafeInteger(amount) || amount < 1 || amount > 700000) {
+    donationStatus.textContent = "Введите сумму от 1 до 700 000 ₽.";
     amountInput.focus();
     return;
   }
-  donationStatus.textContent = "Открываем ЮKassa…";
-});
+  donationStarting = true;
+  donationBox.querySelectorAll("[data-method]").forEach(button => button.disabled = true);
+  donationStatus.textContent = "Открываем оплату…";
+  try {
+    const response = await fetch("https://dolgaya-dostoynaya-zhizn-progress.lldupyll22.workers.dev/create-payment", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ amount, method }),
+    });
+    const data = await response.json();
+    if (!response.ok || !data.confirmationUrl) throw new Error("Payment unavailable");
+    window.location.assign(data.confirmationUrl);
+  } catch {
+    donationStatus.textContent = "Не удалось открыть оплату. Попробуйте ещё раз или воспользуйтесь реквизитами ниже.";
+    donationStarting = false;
+    donationBox.querySelectorAll("[data-method]").forEach(button => button.disabled = false);
+  }
+}
 
 function fmtRecentDate(iso) {
   if (!iso) return "";
@@ -469,6 +496,37 @@ if (thanksDlg) {
     thanksDlg.showModal();
     history.replaceState(null, "", location.pathname);
   }
+}
+
+const donationAttempt = new URLSearchParams(location.search).get("donation_return");
+if (donationAttempt && /^[0-9a-f-]{36}$/i.test(donationAttempt)) {
+  history.replaceState(null, "", location.pathname);
+  dlg.showModal();
+  donationStatus.textContent = "Проверяем результат пожертвования…";
+  (async () => {
+    for (let i = 0; i < 6; i++) {
+      try {
+        const response = await fetch(`https://dolgaya-dostoynaya-zhizn-progress.lldupyll22.workers.dev/payment-status?attempt=${encodeURIComponent(donationAttempt)}`, { cache: "no-store" });
+        if (!response.ok) throw new Error("Status unavailable");
+        const data = await response.json();
+        if (data.status === "succeeded") {
+          dlg.close();
+          thanksDlg.showModal();
+          loadGoalProgress();
+          return;
+        }
+        if (data.status === "canceled") {
+          donationStatus.textContent = "Платёж не завершён. Можно попробовать снова.";
+          return;
+        }
+      } catch {
+        donationStatus.textContent = "Не удалось проверить платёж. Если деньги списались, проверьте историю операций банка.";
+        return;
+      }
+      await new Promise(resolve => setTimeout(resolve, 2000));
+    }
+    donationStatus.textContent = "Платёж ещё обрабатывается. Если вы подтвердили его в банке, сумма появится на сайте после проверки ЮKassa.";
+  })();
 }
 
 const copyPvz = document.getElementById("copy-pvz");
